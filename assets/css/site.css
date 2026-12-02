@@ -328,6 +328,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .panel-time { display: flex; align-items: center; column-gap: 8px; font-size: 12px; line-height: 12px; }
 .panel-light { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--ink); flex-shrink: 0; }
 .panel-light.is-on { background: #00ff01; border-color: #00ff01; }
+.panel-light.is-off { background: var(--accent); border-color: var(--accent); }
 .panel-brand .footer-logo { height: 17px; }
 
 /* ---------- preloader / intro (logo fade) ---------- */

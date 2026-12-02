@@ -21,6 +21,7 @@ const SITE = {
   city: "Almaty, ALA, KZ",
   timeZone: "Asia/Almaty",
   tz: "ALA",
+  offHours: [23, 6],   // red dot daily from 23:00 to 06:00 (Almaty), green otherwise
   statement: "Have a story, a project, or just want to say salam? Let’s talk.",
   nav: [
     { label: "Work", href: "/" },
@@ -196,12 +197,26 @@ function initPanel() {
   if (location.hash === "#contact") openPanel();
 }
 
-/* ---------- local clock ---------- */
+/* ---------- local clock + availability light ----------
+   Time is always Almaty time. The dot is green (available) except daily
+   from 23:00 to 06:00 Almaty time, when it turns red (unavailable). */
 function initClock() {
   const el = $("[data-clock]");
+  const light = $(".panel-light");
   if (!el) return;
   const fmt = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: SITE.timeZone });
-  const tick = () => { el.textContent = fmt.format(new Date()); };
+  const hourFmt = new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: SITE.timeZone });
+  const tick = () => {
+    const now = new Date();
+    el.textContent = fmt.format(now);
+    const h = parseInt(hourFmt.format(now), 10);
+    const away = h >= SITE.offHours[0] || h < SITE.offHours[1];
+    if (light) {
+      light.classList.toggle("is-on", !away);
+      light.classList.toggle("is-off", away);
+      light.title = away ? "Unavailable now" : "Available";
+    }
+  };
   tick();
   setInterval(tick, 15000);
 }
