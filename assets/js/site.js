@@ -217,6 +217,39 @@ function reveal() {
   });
 }
 
+/* ---------- media & lower blocks: soft fade-up as they enter the screen ---------- */
+function initInView() {
+  const els = $$("[data-inview]");
+  if (!els.length) return;
+  // iframes / images fade in once their content has actually loaded
+  $$("iframe, img", document.querySelector(".proj-media-col") || document.body).forEach(m => {
+    if (!m.closest("[data-inview]")) return;
+    m.classList.add("media-fade");
+    const done = () => m.classList.add("is-loaded");
+    if (m.tagName === "IMG" && m.complete && m.naturalWidth) done();
+    else m.addEventListener("load", done, { once: true });
+  });
+  const g = G();
+  if (!g || !window.IntersectionObserver) { els.forEach(el => { el.style.opacity = 1; }); return; }
+  g.set(els, { opacity: 0, y: 40 });
+  let queue = [], raf = 0;
+  const flush = () => {
+    raf = 0;
+    queue.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+    g.to(queue, { opacity: 1, y: 0, duration: 1.4, ease: "power3.out", stagger: .12 });
+    queue = [];
+  };
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      queue.push(e.target);
+    });
+    if (queue.length && !raf) raf = requestAnimationFrame(flush);
+  }, { rootMargin: "0px 0px -8% 0px", threshold: .05 });
+  els.forEach(el => io.observe(el));
+}
+
 /* ---------- leaving: white fade, then navigate ---------- */
 function initTransitions() {
   const g = G();
@@ -348,4 +381,4 @@ initLenis();
 initRows();
 initProjectLayout();
 initTransitions();
-initPreloader().then(reveal);
+initPreloader().then(() => { reveal(); initInView(); });
