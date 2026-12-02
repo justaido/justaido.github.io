@@ -426,7 +426,7 @@ html.no-preloader .preloader { display: none; }
   .panel-pages { display: flex; }
   .panel-statement { max-width: 420px; margin-top: 60px; }
   .panel-divider { margin-top: 40px; }
-  .panel-place { padding-top: 40px; }
-  .panel-brand { align-items: flex-start; margin-top: auto; padding-top: 40px; }
+  .panel-place { margin-top: auto; padding-top: 40px; }  /* city + time sit right above the credit */
+  .panel-brand { align-items: flex-start; padding-top: 24px; }
   .panel-brand .credit { text-align: left; }
 }
