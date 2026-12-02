@@ -212,30 +212,22 @@ function initProtected() {
   }, true);
 }
 
-/* ---------- split text: letters rise out of a mask ---------- */
-function splitLetters(el) {
+/* ---------- split text into words (for a soft blur + fade reveal) ---------- */
+function splitWords(el) {
   if (el._split) return el._split;
-  const chars = [];
+  const words = [];
   const walk = node => {
     [...node.childNodes].forEach(n => {
       if (n.nodeType === 3) {
         const frag = document.createDocumentFragment();
-        n.textContent.split(/(\s+)/).forEach(word => {
-          if (!word) return;
-          if (/^\s+$/.test(word)) { frag.appendChild(document.createTextNode(" ")); return; }
+        n.textContent.split(/(\s+)/).forEach(part => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(" ")); return; }
           const w = document.createElement("span");
           w.className = "sw";
-          [...word].forEach(ch => {
-            const m = document.createElement("span");
-            m.className = "sm";
-            const c = document.createElement("span");
-            c.className = "sc";
-            c.textContent = ch;
-            m.appendChild(c);
-            w.appendChild(m);
-            chars.push(c);
-          });
+          w.textContent = part;
           frag.appendChild(w);
+          words.push(w);
         });
         n.replaceWith(frag);
       } else if (n.nodeType === 1 && !n.classList.contains("roll-clip")) {
@@ -243,10 +235,9 @@ function splitLetters(el) {
       }
     });
   };
-  el.setAttribute("aria-label", el.textContent.trim());
   walk(el);
-  el._split = chars;
-  return chars;
+  el._split = words;
+  return words;
 }
 
 /* ---------- page intro / reveal ---------- */
@@ -264,12 +255,14 @@ function reveal() {
   fades.forEach(el => el.classList.add("is-revealed"));
   g.fromTo(fades, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .9, ease: "power3.out", stagger: .08, delay: .1 });
   splits.forEach((el, i) => {
-    const chars = splitLetters(el);
-    g.set(chars, { yPercent: 105 });
+    const words = splitWords(el);
+    g.set(words, { opacity: 0, filter: "blur(10px)", y: 6 });
     el.classList.add("is-split");
-    g.fromTo(chars, { yPercent: 105 }, {
-      yPercent: 0, duration: .9, ease: "power3.out",
-      stagger: Math.min(.012, .6 / chars.length), delay: .15 + i * .06,
+    g.to(words, {
+      opacity: 1, filter: "blur(0px)", y: 0,
+      duration: 1.3, ease: "power2.out",
+      stagger: Math.min(.04, 1 / words.length), delay: .15 + i * .08,
+      clearProps: "filter,transform",
     });
   });
 }
@@ -419,59 +412,6 @@ function initStretch() {
   else addEventListener("scroll", () => onScroll(scrollY), { passive: true });
 }
 
-/* ---------- project media: YouTube as a silent looping "gif" ---------- */
-function initYouTube() {
-  const boxes = $$(".proj-media[data-yt]");
-  if (!boxes.length) return;
-  boxes.forEach(b => {
-    b.addEventListener("click", () => window.open(`https://www.youtube.com/watch?v=${b.dataset.yt}`, "_blank", "noopener"));
-  });
-  if (reduceMotion) return;
-
-  const players = new Map();
-  const create = box => {
-    if (players.has(box)) return;
-    const host = document.createElement("div");
-    host.className = "yt-host";
-    const mount = document.createElement("div");
-    host.appendChild(mount);
-    box.appendChild(host);
-    const id = box.dataset.yt;
-    const start = parseInt(box.dataset.start || "0", 10);
-    players.set(box, new YT.Player(mount, {
-      videoId: id,
-      host: "https://www.youtube-nocookie.com",
-      playerVars: {
-        autoplay: 1, mute: 1, controls: 0, loop: 1, playlist: id, start,
-        playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3,
-        disablekb: 1, fs: 0, cc_load_policy: 0,
-      },
-      events: {
-        onReady: e => { e.target.mute(); e.target.playVideo(); },
-        onStateChange: e => {
-          if (e.data === YT.PlayerState.PLAYING) {
-            clearTimeout(box._t);
-            box._t = setTimeout(() => box.classList.add("is-playing"), 1800);
-          } else if (e.data === YT.PlayerState.ENDED) {
-            e.target.seekTo(start); e.target.playVideo();
-          }
-        },
-      },
-    }));
-  };
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(en => {
-      const p = players.get(en.target);
-      if (en.isIntersecting) { if (!p) create(en.target); else p.playVideo && p.playVideo(); }
-      else if (p && p.pauseVideo) p.pauseVideo();
-    });
-  }, { rootMargin: "200px 0px" });
-  window.onYouTubeIframeAPIReady = () => boxes.forEach(b => io.observe(b));
-  const s = document.createElement("script");
-  s.src = "https://www.youtube.com/iframe_api";
-  document.head.appendChild(s);
-}
-
 /* ---------- smooth scroll (Lenis), driven by the GSAP ticker ---------- */
 function initLenis() {
   if (reduceMotion || !window.Lenis) return;
@@ -491,4 +431,4 @@ initRows();
 initProjectLayout();
 initStretch();
 initTransitions();
-initPreloader().then(() => { reveal(); initYouTube(); });
+initPreloader().then(reveal);
