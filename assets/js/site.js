@@ -91,6 +91,7 @@ function renderChrome() {
   panel.setAttribute("aria-modal", "true");
   panel.setAttribute("aria-label", "Contact");
   panel.innerHTML = `
+    <div class="panel-backdrop"></div>
     <div class="panel-catch" data-panel="close"></div>
     <button class="panel-x" data-panel="close" aria-label="Close"></button>
     <div class="panel-card">
@@ -111,42 +112,91 @@ function renderChrome() {
   document.body.appendChild(panel);
 }
 
-/* ---------- contact panel ---------- */
+/* ---------- contact panel ----------
+   layer -1 blue backdrop · layer 0 page · layer +1 menu.
+   Open: blue fades in while the page shrinks (as a picture, no reflow); the menu
+   rises over it full-bleed and shrinks with the page to reveal the frame; then
+   its contents drift in one after another. Close: contents fade, the menu drops
+   away in front, then the page settles back and the blue fades out. */
 function initPanel() {
-  const open = () => {
-    const shell = $(".page-shell");
-    if (shell) {
-      // scale around the current viewport centre so the page "steps back" in place
-      shell.style.setProperty("--shell-origin", `${scrollY + innerHeight / 2}px`);
-      // one scale factor for the page and (on phones) the menu sheet: both shrink as a picture
-      const inset = innerWidth < 768 ? 10 : 58;
-      document.documentElement.style.setProperty("--shell-scale", ((innerWidth - inset * 2) / innerWidth).toFixed(4));
-    }
-    if (shell) {
-      // keep only the part of the page that's on screen, so nothing peeks out under the frame
-      clearTimeout(shell._unclip);
-      const below = Math.max(0, shell.offsetHeight - scrollY - innerHeight);
-      shell.style.clipPath = `inset(${scrollY}px 0 ${below}px 0)`;
-    }
-    document.body.classList.add("panel-open");
-    $$(".menu-toggle").forEach(b => b.setAttribute("aria-expanded", "true"));
-    window.__lenis && window.__lenis.stop();
+  const shell = $(".page-shell");
+  const root = $(".site-panel");
+  const bd = $(".panel-backdrop", root);
+  const card = $(".panel-card", root);
+  const line = $(".panel-divider", root);
+  const items = $$("[data-panel-item]", root);
+  let open = false, tl = null, unclip;
+
+  const lock = on => {
+    if (window.__lenis) on ? window.__lenis.stop() : window.__lenis.start();
+    document.documentElement.style.overflow = on ? "hidden" : "";
   };
-  const close = () => {
-    const shell = $(".page-shell");
-    if (shell) { clearTimeout(shell._unclip); shell._unclip = setTimeout(() => { shell.style.clipPath = ""; }, 1600); }
-    document.body.classList.remove("panel-open");
-    $$(".menu-toggle").forEach(b => b.setAttribute("aria-expanded", "false"));
-    window.__lenis && window.__lenis.start();
-  };
+  const expanded = on => $$("[data-panel=open]").forEach(b => b.setAttribute("aria-expanded", on));
+  const shown = () => items.filter(el => el.offsetParent !== null);
+  const scaleFor = () => (innerWidth - (isMobile() ? 10 : 58) * 2) / innerWidth;
+
+  function done() {
+    tl = null;
+    root.classList.remove("is-open");
+    lock(false);
+    shell.style.clipPath = "";
+    bd.style.opacity = "";
+    const g = G();
+    if (g) g.set([shell, bd, card, line, ...items], { clearProps: "transform,opacity,transformOrigin" });
+  }
+
+  function openPanel() {
+    if (open) return;
+    open = true;
+    expanded(true);
+    lock(true);
+    // only the on-screen part of the page shrinks; nothing peeks out under the frame
+    const below = Math.max(0, shell.offsetHeight - scrollY - innerHeight);
+    shell.style.clipPath = `inset(${scrollY}px 0 ${below}px 0)`;
+    root.classList.add("is-open");
+    const g = G();
+    if (!g) { bd.style.opacity = 1; return; }
+    if (tl) tl.kill();
+    const s = scaleFor(), mob = isMobile();
+    g.set(shell, { transformOrigin: `50% ${scrollY + innerHeight / 2}px` });
+    g.set(bd, { opacity: 0 });
+    g.set(card, { y: innerHeight, scale: 1, transformOrigin: "50% 50%" });
+    g.set(line, { scaleX: 0, transformOrigin: "0% 50%" });
+    g.set(shown(), { y: 16, opacity: 0 });
+    tl = g.timeline()
+      .to(bd, { opacity: 1, duration: 1, ease: "power2.inOut" }, 0)
+      .to(shell, { scale: s, opacity: .55, duration: 1, ease: "power3.inOut" }, 0)
+      .to(card, { y: 0, duration: 1, ease: "power4.out" }, .05)
+      .to(card, mob ? { scale: s, duration: 1, ease: "power3.inOut" } : {}, 0)
+      .to(line, { scaleX: 1, duration: 1, ease: "power3.out" }, .5)
+      .to(shown(), { y: 0, opacity: 1, duration: .9, ease: "power3.out", stagger: .045 }, .45);
+    const c = $(".panel-top [data-panel=close]", root);
+    c && c.focus({ preventScroll: true });
+  }
+
+  function closePanel() {
+    if (!open) return;
+    open = false;
+    expanded(false);
+    const g = G();
+    if (!g) return done();
+    if (tl) tl.kill();
+    tl = g.timeline({ onComplete: done })
+      .to(items, { opacity: 0, duration: .25, ease: "power2.in" }, 0)
+      .to(line, { scaleX: 0, transformOrigin: "100% 50%", duration: .5, ease: "power3.in" }, 0)
+      .to(card, { y: innerHeight, duration: .7, ease: "power3.in" }, .1)       // menu leaves first, in front
+      .to(shell, { scale: 1, opacity: 1, duration: 1, ease: "power3.inOut" }, .55)
+      .to(bd, { opacity: 0, duration: 1, ease: "power2.inOut" }, .6);
+  }
+
   document.addEventListener("click", e => {
     const t = e.target.closest("[data-panel]");
     if (!t) return;
     e.preventDefault();
-    t.dataset.panel === "open" ? open() : close();
+    t.dataset.panel === "open" ? openPanel() : closePanel();
   });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
-  if (location.hash === "#contact") open();
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closePanel(); });
+  if (location.hash === "#contact") openPanel();
 }
 
 /* ---------- local clock ---------- */
