@@ -131,7 +131,7 @@ function initPanel() {
     document.body.classList.remove("panel-open");
     lock(false);
     const g = G();
-    if (g) g.set([shell, bd, card, line, ...items], { clearProps: "transform,opacity,transformOrigin" });
+    if (g) g.set([shell, bd, card, line, ...items], { clearProps: "transform,opacity,transformOrigin,top,right,bottom,left" });
   }
 
   function openPanel() {
@@ -144,9 +144,11 @@ function initPanel() {
     const g = G();
     if (!g) return;
     if (tl) tl.kill();
-    const cardTop = card.getBoundingClientRect().top;
+    const mob = isMobile();
     g.set(shell, { transformOrigin: `50% ${scrollY + innerHeight / 2}px` });
     g.set(bd, { opacity: 0 });
+    if (mob) g.set(card, { top: 0, right: 0, bottom: 0, left: 0 });  // rises full-bleed
+    const cardTop = card.getBoundingClientRect().top;
     g.set(card, { y: innerHeight - cardTop });
     g.set(line, { scaleX: 0, transformOrigin: "0% 50%" });
     g.set(visible(), { y: 16, opacity: 0 });
@@ -154,6 +156,8 @@ function initPanel() {
       .to(bd, { opacity: 1, duration: .6, ease: "power2.out" }, 0)
       .to(shell, isMobile() ? { opacity: 0, duration: .5, ease: "power2.out" } : { scale: .92, opacity: .55, duration: .9, ease: "power3.inOut" }, 0)
       .to(card, { y: 0, duration: 1, ease: "power4.out" }, .1)
+      // …then pulls in from the edges to reveal the frame
+      .to(card, mob ? { top: 10, right: 10, bottom: 10, left: 10, duration: .8, ease: "power3.inOut" } : {}, .45)
       .to(line, { scaleX: 1, duration: .9, ease: "power3.out" }, .45)
       .to(visible(), { y: 0, opacity: 1, duration: .7, ease: "power3.out", stagger: .035 }, .4);
     const c = $(".panel-top [data-panel=close]", root);
@@ -167,11 +171,13 @@ function initPanel() {
     const g = G();
     if (!g) return reset();
     if (tl) tl.kill();
-    const cardTop = card.getBoundingClientRect().top;
+    const mob = isMobile();
+    const cardTop = mob ? 0 : card.getBoundingClientRect().top;
     tl = g.timeline({ onComplete: reset })
       .to(items, { opacity: 0, duration: .25, ease: "power2.in" }, 0)
       .to(line, { scaleX: 0, transformOrigin: "100% 50%", duration: .6, ease: "power3.in" }, 0)
-      .to(card, { y: innerHeight - cardTop, duration: .7, ease: "power3.in" }, .05)
+      .to(card, mob ? { top: 0, right: 0, bottom: 0, left: 0, duration: .35, ease: "power2.in" } : {}, 0)
+      .to(card, { y: innerHeight - cardTop, duration: .7, ease: "power3.in" }, mob ? .25 : .05)
       .to(shell, { scale: 1, opacity: 1, duration: .8, ease: "power3.inOut" }, .1)
       .to(bd, { opacity: 0, duration: .5, ease: "power2.in" }, .4);
   }
