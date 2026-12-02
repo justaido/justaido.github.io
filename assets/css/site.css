@@ -234,7 +234,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .scope-sep { color: #bbb; padding: 0 .15em; }
 .proj-credits { grid-column: 1 / span 7; display: flex; flex-direction: column; row-gap: 24px; }
 .proj-credit-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px 25px; }
-.proj-next { grid-column: 1 / -1; padding-top: 80px; }
+.proj-next { grid-column: 1 / -1; padding-top: 80px; padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
 
 /* ---------- simple pages (about / vault) ---------- */
 .page-hero {
@@ -339,8 +339,8 @@ a, button { -webkit-tap-highlight-color: transparent; }
   align-items: center;
   justify-content: center;
   background: #fff;
-  transition: opacity .9s var(--ease-io), visibility 0s .9s;
-  animation: pl-failsafe 0s 7s forwards;
+  transition: opacity .5s var(--ease-io), visibility 0s .5s;
+  animation: pl-failsafe 0s 3.5s forwards;
 }
 .preloader.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
 .preloader-logo { width: 150px; height: auto; color: #000; overflow: visible; }
@@ -349,10 +349,10 @@ a, button { -webkit-tap-highlight-color: transparent; }
   filter: blur(6px);
   transform: translateY(6px);
   transform-box: fill-box;
-  transition: opacity 1s var(--ease-out), filter 1.2s var(--ease-out), transform 1.2s var(--ease-out);
+  transition: opacity .55s var(--ease-out), filter .6s var(--ease-out), transform .6s var(--ease-out);
 }
 .preloader.is-in .preloader-logo path { opacity: 1; filter: blur(0); transform: none; }
-.preloader.is-out .preloader-logo path { opacity: 0; filter: blur(4px); transition-duration: .6s; }
+.preloader.is-out .preloader-logo path { opacity: 0; filter: blur(4px); transition-duration: .35s; transition-delay: 0s !important; }
 @keyframes pl-failsafe { to { visibility: hidden; pointer-events: none; opacity: 0; } }
 html.no-preloader .preloader { display: none; }
 

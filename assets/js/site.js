@@ -67,21 +67,22 @@ function renderChrome() {
       </div>`;
   }
 
+  // footer variants, set per page: data-footer="links" (contacts) · "clean" (empty) · "" (logo + credit)
   const footer = $("[data-footer]");
   if (footer) {
-    // home: contact links only · other pages: logo + credit only
-    const isHome = location.pathname === "/" || location.pathname === "/index.html";
+    const kind = footer.dataset.footer;
     footer.className = "site-footer";
-    footer.innerHTML = `
+    footer.innerHTML = kind === "clean" ? "" : `
       <div class="footer-divider"></div>
-      <div class="footer-row${isHome ? " is-home" : ""}">
-        ${isHome
+      <div class="footer-row${kind === "links" ? " is-home" : ""}">
+        ${kind === "links"
           ? `<div class="footer-links">${SITE.links.map(l => linkFor(l)).join("")}</div>`
           : `<div class="footer-brand">
                <a href="/" aria-label="Home"><img class="footer-logo" src="${LOGO_SRC}" alt="${SITE.name} logo" loading="lazy"></a>
                <div class="credit">${SITE.copyright}</div>
              </div>`}
       </div>`;
+    if (kind === "clean") footer.style.height = "calc(80px + env(safe-area-inset-bottom))";
   }
 
   const it = 'data-panel-item';
@@ -345,8 +346,8 @@ function initTransitions() {
 async function initPreloader() {
   const pl = $(".preloader");
   if (!pl) return;
-  if (sessionStorage.getItem("introSeen") || reduceMotion) { pl.remove(); return; }
-  sessionStorage.setItem("introSeen", "1");
+  // plays on every page load (and so after every page-to-page transition)
+  if (reduceMotion) { pl.remove(); return; }
   window.__lenis && window.__lenis.stop();
   try {
     pl.innerHTML = await (await fetch(LOGO_SRC)).text();
@@ -357,13 +358,14 @@ async function initPreloader() {
     $$("path", el)
       .map(p => { let x = 0; try { x = p.getBBox().x; } catch (_) {} return { p, x }; })
       .sort((a, b) => a.x - b.x)
-      .forEach(({ p }, i) => { p.style.transitionDelay = `${i * 70}ms`; });
+      .forEach(({ p }, i) => { p.style.transitionDelay = `${i * 35}ms`; });
   } catch (_) { /* empty preloader still fades */ }
   await new Promise(resolve => {
     requestAnimationFrame(() => requestAnimationFrame(() => pl.classList.add("is-in")));
-    setTimeout(() => pl.classList.add("is-out"), 2100);
-    setTimeout(() => { pl.classList.add("is-done"); window.__lenis && window.__lenis.start(); resolve(); }, 2500);
-    setTimeout(() => pl.remove(), 3600);
+    // fade in, then straight out — no hold
+    setTimeout(() => pl.classList.add("is-out"), 900);
+    setTimeout(() => { pl.classList.add("is-done"); window.__lenis && window.__lenis.start(); resolve(); }, 1150);
+    setTimeout(() => pl.remove(), 1800);
   });
 }
 
