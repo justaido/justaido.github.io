@@ -6,9 +6,13 @@
 
 const SITE = {
   name: "Amantayev",
+  copyright: "\u00a9 Crafted by Claude \u00b7 Directed by Aidos Amantayev \u00b7 All rights reserved.",
+  // Email / phone are never written in plain text: `enc` is the address
+  // reversed and base64-encoded, decoded only when a person clicks.
+  // Encode in the browser console:  btoa([..."you@site.com"].reverse().join(""))
   // TODO: replace placeholders with real links
   links: [
-    { label: "Email", href: "mailto:hello@example.com" },
+    { label: "Email", protect: "mailto", enc: "bW9jLmVscG1heGVAb2xsZWg=" },
     { label: "Instagram", href: "#" },
     { label: "YouTube", href: "#" },
     { label: "Telegram", href: "#" },
@@ -31,6 +35,11 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const isTouch = matchMedia("(hover: none)").matches;
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function linkFor(l, cls) {
+  if (l.protect) return roll(l.label, { href: "#", cls, attrs: `data-protect="${l.protect}" data-enc="${l.enc}" rel="nofollow"` });
+  return roll(l.label, { href: l.href, cls });
+}
 
 function roll(label, { href, cls = "small-link", attrs = "" } = {}) {
   const tag = href ? "a" : "span";
@@ -64,9 +73,9 @@ function renderChrome() {
       <div class="footer-row">
         <div class="footer-brand">
           <a href="/" aria-label="Home"><img class="footer-logo" src="${LOGO_SRC}" alt="${SITE.name} logo" loading="lazy"></a>
-          <div class="footer-copyright">© ${SITE.name}. All rights reserved.</div>
+          <div class="footer-copyright">${SITE.copyright}</div>
         </div>
-        <div class="footer-links">${SITE.links.map(l => roll(l.label, { href: l.href })).join("")}</div>
+        <div class="footer-links">${SITE.links.map(l => linkFor(l)).join("")}</div>
       </div>`;
   }
 
@@ -83,13 +92,13 @@ function renderChrome() {
       <div class="panel-pages">${SITE.nav.map(n => roll(n.label, { href: n.href, cls: "" })).join("")}</div>
       <p class="panel-statement">${SITE.statement}</p>
       <div class="panel-divider"></div>
-      <div class="panel-links">${SITE.links.map(l => roll(l.label, { href: l.href })).join("")}</div>
+      <div class="panel-links">${SITE.links.map(l => linkFor(l)).join("")}</div>
       <div class="panel-place">
         <div class="panel-text">${SITE.city}</div>
         <div class="panel-time"><span class="panel-light is-on"></span><span data-clock></span></div>
       </div>
       <div class="panel-brand">
-        <div class="panel-text">© ${SITE.name}. All rights reserved.</div>
+        <div class="panel-text">${SITE.copyright}</div>
         <img class="footer-logo" src="${LOGO_SRC}" alt="">
       </div>
     </div>`;
@@ -284,8 +293,21 @@ function initLenis() {
   requestAnimationFrame(raf);
 }
 
+/* ---------- anti-scraping: decode contacts only on a real click ---------- */
+function initProtected() {
+  const decode = enc => [...atob(enc)].reverse().join("");
+  document.addEventListener("click", e => {
+    const a = e.target.closest("[data-protect]");
+    if (!a) return;
+    e.preventDefault();
+    const value = decode(a.dataset.enc);
+    location.href = a.dataset.protect === "tel" ? `tel:${value}` : `mailto:${value}`;
+  });
+}
+
 /* ---------- boot ---------- */
 renderChrome();
+initProtected();
 initPanel();
 initClock();
 initRows();

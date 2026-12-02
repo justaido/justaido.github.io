@@ -286,7 +286,7 @@ body.panel-open .page-shell::after { opacity: .45; }
 }
 .footer-brand { display: flex; align-items: center; gap: 15px 54px; }
 .footer-logo { height: 17px; width: auto; }
-.footer-copyright { font-size: 12px; line-height: 12px; }
+.footer-copyright { font-size: 12px; line-height: 15px; }
 .footer-links { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 12px clamp(30px, 5.7vw, 82px); }
 
 /* ---------- contact / menu panel ---------- */
@@ -402,14 +402,14 @@ html.no-preloader .preloader { display: none; }
 @media (max-width: 767px) {
   :root { --pad: 10px; --gap: 10px; }
   .grid { gap: 10px; }
-  .home-intro { font-size: 16px; line-height: 20px; padding-top: 140px; }
+  .home-intro { padding-top: 140px; }
   .project-list { margin-top: 140px; }
   .project-row { grid-template-columns: 1fr 1fr; padding-top: 20px; padding-bottom: 20px; }
   .project-row:hover { color: var(--ink); }
   .project-row:hover .row-grad { opacity: 0; }
   .project-cell-year { display: none; }
-  .project-label { font-size: 12px; line-height: 12px; margin-bottom: 8px; }
-  .project-name { font-size: 20px; line-height: 24px; }
+  .project-label { font-size: 9px; line-height: 9px; margin-bottom: 5px; }
+  .project-name { font-size: 14px; line-height: 16px; }
   .row-preview-wrap { display: none; }
 
   .proj-main { row-gap: 40px; padding-top: 30px; }
