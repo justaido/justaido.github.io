@@ -386,38 +386,6 @@ function initProjectLayout() {
   let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(align, 100); });
 }
 
-/* ---------- project page: media column stretches with scroll speed ---------- */
-function initStretch() {
-  const g = G();
-  const col = $(".proj-media-col");
-  if (!g || !col) return;
-  const AMOUNT = .25, SPEED = 50;
-  const state = { s: 1 };
-  let last = null, lt = 0, dir = 1, rest;
-  const render = () => {
-    const r = col.getBoundingClientRect();
-    // anchor on the screen edge we're moving away from, clamped to the column
-    const edge = dir > 0 ? 0 : innerHeight;
-    const origin = Math.max(0, Math.min(r.height, edge - r.top));
-    col.style.transformOrigin = `50% ${origin}px`;
-    col.style.transform = `scaleY(${state.s})`;
-  };
-  const to = g.quickTo(state, "s", { duration: .8, ease: "power4", onUpdate: render });
-  const onScroll = y => {
-    const now = performance.now(), dt = now - lt;
-    lt = now;
-    if (last === null || dt > 200) { last = y; return; }
-    const v = Math.max(-1, Math.min(1, (y - last) / Math.max(dt, 4) * 16.667 / SPEED));
-    last = y;
-    if (v > .03) dir = 1; else if (v < -.03) dir = -1;
-    to(1 + Math.abs(v) * AMOUNT);
-    clearTimeout(rest);
-    rest = setTimeout(() => to(1), 120);
-  };
-  if (window.__lenis) window.__lenis.on("scroll", l => onScroll(l.animatedScroll));
-  else addEventListener("scroll", () => onScroll(scrollY), { passive: true });
-}
-
 /* ---------- smooth scroll (Lenis), driven by the GSAP ticker ---------- */
 function initLenis() {
   if (reduceMotion || !window.Lenis) return;
@@ -435,6 +403,5 @@ initClock();
 initLenis();
 initRows();
 initProjectLayout();
-initStretch();
 initTransitions();
 initPreloader().then(reveal);
