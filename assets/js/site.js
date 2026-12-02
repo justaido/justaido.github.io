@@ -87,7 +87,6 @@ function renderChrome() {
   panel.setAttribute("aria-modal", "true");
   panel.setAttribute("aria-label", "Contact");
   panel.innerHTML = `
-    <div class="panel-backdrop"></div>
     <div class="panel-catch" data-panel="close"></div>
     <button class="panel-x" data-panel="close" aria-label="Close"></button>
     <div class="panel-card">
@@ -108,88 +107,33 @@ function renderChrome() {
   document.body.appendChild(panel);
 }
 
-/* ---------- contact panel (slides up; page steps back) ---------- */
+/* ---------- contact panel ---------- */
 function initPanel() {
-  const shell = $(".page-shell");
-  const root = $(".site-panel");
-  const bd = $(".panel-backdrop", root);
-  const card = $(".panel-card", root);
-  const line = $(".panel-divider", root);
-  const items = $$("[data-panel-item]", root);
-  let open = false, tl = null;
-
-  const lock = on => {
-    if (window.__lenis) on ? window.__lenis.stop() : window.__lenis.start();
-    document.documentElement.style.overflow = on ? "hidden" : "";
-  };
-  const expanded = on => $$("[data-panel=open]").forEach(b => b.setAttribute("aria-expanded", on));
-  const visible = () => items.filter(el => el.offsetParent !== null);
-
-  function reset() {
-    tl = null;
-    root.classList.remove("is-open");
-    document.body.classList.remove("panel-open");
-    lock(false);
-    const g = G();
-    if (g) g.set([shell, bd, card, line, ...items], { clearProps: "transform,opacity,transformOrigin,top,right,bottom,left" });
-  }
-
-  function openPanel() {
-    if (open) return;
-    open = true;
-    expanded(true);
-    lock(true);
-    root.classList.add("is-open");
+  const open = () => {
+    const shell = $(".page-shell");
+    if (shell) {
+      // scale around the current viewport centre so the page "steps back" in place
+      shell.style.setProperty("--shell-origin", `${scrollY + innerHeight / 2}px`);
+      const inset = innerWidth < 768 ? 10 : 58;
+      shell.style.setProperty("--shell-scale", ((innerWidth - inset * 2) / innerWidth).toFixed(4));
+    }
     document.body.classList.add("panel-open");
-    const g = G();
-    if (!g) return;
-    if (tl) tl.kill();
-    const mob = isMobile();
-    g.set(shell, { transformOrigin: `50% ${scrollY + innerHeight / 2}px` });
-    g.set(bd, { opacity: 0 });
-    if (mob) g.set(card, { top: 0, right: 0, bottom: 0, left: 0 });  // rises full-bleed
-    const cardTop = card.getBoundingClientRect().top;
-    g.set(card, { y: innerHeight - cardTop });
-    g.set(line, { scaleX: 0, transformOrigin: "0% 50%" });
-    g.set(visible(), { y: 16, opacity: 0 });
-    tl = g.timeline()
-      .to(bd, { opacity: 1, duration: .6, ease: "power2.out" }, 0)
-      .to(shell, isMobile() ? { opacity: 0, duration: .5, ease: "power2.out" } : { scale: .92, opacity: .55, duration: .9, ease: "power3.inOut" }, 0)
-      .to(card, { y: 0, duration: 1, ease: "power4.out" }, .1)
-      // …then pulls in from the edges to reveal the frame
-      .to(card, mob ? { top: 10, right: 10, bottom: 10, left: 10, duration: .8, ease: "power3.inOut" } : {}, .45)
-      .to(line, { scaleX: 1, duration: .9, ease: "power3.out" }, .45)
-      .to(visible(), { y: 0, opacity: 1, duration: .7, ease: "power3.out", stagger: .035 }, .4);
-    const c = $(".panel-top [data-panel=close]", root);
-    c && c.focus({ preventScroll: true });
-  }
-
-  function closePanel() {
-    if (!open) return;
-    open = false;
-    expanded(false);
-    const g = G();
-    if (!g) return reset();
-    if (tl) tl.kill();
-    const mob = isMobile();
-    const cardTop = mob ? 0 : card.getBoundingClientRect().top;
-    tl = g.timeline({ onComplete: reset })
-      .to(items, { opacity: 0, duration: .25, ease: "power2.in" }, 0)
-      .to(line, { scaleX: 0, transformOrigin: "100% 50%", duration: .6, ease: "power3.in" }, 0)
-      .to(card, mob ? { top: 0, right: 0, bottom: 0, left: 0, duration: .35, ease: "power2.in" } : {}, 0)
-      .to(card, { y: innerHeight - cardTop, duration: .7, ease: "power3.in" }, mob ? .25 : .05)
-      .to(shell, { scale: 1, opacity: 1, duration: .8, ease: "power3.inOut" }, .1)
-      .to(bd, { opacity: 0, duration: .5, ease: "power2.in" }, .4);
-  }
-
+    $$(".menu-toggle").forEach(b => b.setAttribute("aria-expanded", "true"));
+    window.__lenis && window.__lenis.stop();
+  };
+  const close = () => {
+    document.body.classList.remove("panel-open");
+    $$(".menu-toggle").forEach(b => b.setAttribute("aria-expanded", "false"));
+    window.__lenis && window.__lenis.start();
+  };
   document.addEventListener("click", e => {
     const t = e.target.closest("[data-panel]");
     if (!t) return;
     e.preventDefault();
-    t.dataset.panel === "open" ? openPanel() : closePanel();
+    t.dataset.panel === "open" ? open() : close();
   });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") closePanel(); });
-  if (location.hash === "#contact") openPanel();
+  document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+  if (location.hash === "#contact") open();
 }
 
 /* ---------- local clock ---------- */
