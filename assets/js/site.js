@@ -7,6 +7,7 @@
 
 const SITE = {
   name: "Amantayev",
+  fullName: "Aidos Amantayev",
   copyright: "© Crafted by Claude · Directed by Aidos Amantayev · All rights reserved.",
   // Email / phone are never written in plain text: `enc` is the value
   // reversed and base64-encoded, decoded only when a person clicks.
@@ -68,15 +69,18 @@ function renderChrome() {
 
   const footer = $("[data-footer]");
   if (footer) {
+    // home: contact links only · other pages: logo + credit only
+    const isHome = location.pathname === "/" || location.pathname === "/index.html";
     footer.className = "site-footer";
     footer.innerHTML = `
       <div class="footer-divider"></div>
-      <div class="footer-row">
-        <div class="footer-brand">
-          <a href="/" aria-label="Home"><img class="footer-logo" src="${LOGO_SRC}" alt="${SITE.name} logo" loading="lazy"></a>
-          <div class="footer-copyright">${SITE.copyright}</div>
-        </div>
-        <div class="footer-links">${SITE.links.map(l => linkFor(l)).join("")}</div>
+      <div class="footer-row${isHome ? " is-home" : ""}">
+        ${isHome
+          ? `<div class="footer-links">${SITE.links.map(l => linkFor(l)).join("")}</div>`
+          : `<div class="footer-brand">
+               <a href="/" aria-label="Home"><img class="footer-logo" src="${LOGO_SRC}" alt="${SITE.name} logo" loading="lazy"></a>
+               <div class="credit">${SITE.copyright}</div>
+             </div>`}
       </div>`;
   }
 
@@ -90,8 +94,8 @@ function renderChrome() {
     <div class="panel-catch" data-panel="close"></div>
     <button class="panel-x" data-panel="close" aria-label="Close"></button>
     <div class="panel-card">
-      <div class="panel-top" ${it}><span class="panel-label"><span class="only-desk">Contact</span><span class="only-mob">Menu</span></span><button class="roll" data-panel="close"><span class="roll-clip"><span class="roll-text">Close</span><span class="roll-text roll-clone" aria-hidden="true">Close</span></span></button></div>
-      <div class="panel-pages">${SITE.nav.map(n => roll(n.label, { href: n.href, attrs: it })).join("")}</div>
+      <div class="panel-top" ${it}><span class="panel-label">${SITE.fullName}</span><button class="roll" data-panel="close"><span class="roll-clip"><span class="roll-text">Close</span><span class="roll-text roll-clone" aria-hidden="true">Close</span></span></button></div>
+      <div class="panel-pages">${SITE.nav.map(n => `<a class="panel-page" href="${n.href}" ${it}>${n.label}</a>`).join("")}</div>
       <p class="panel-statement" ${it}>${SITE.statement}</p>
       <div class="panel-divider"></div>
       <div class="panel-links">${SITE.links.map(l => linkFor(l, "small-link", it)).join("")}</div>
@@ -100,7 +104,7 @@ function renderChrome() {
         <div class="panel-time" ${it}><span class="panel-light is-on"></span><span data-clock></span></div>
       </div>
       <div class="panel-brand">
-        <div class="panel-text" ${it}>${SITE.copyright}</div>
+        <div class="credit" ${it}>${SITE.copyright}</div>
         <img class="footer-logo" src="${LOGO_SRC}" alt="" ${it}>
       </div>
     </div>`;
