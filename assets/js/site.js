@@ -114,14 +114,23 @@ function initPanel() {
     if (shell) {
       // scale around the current viewport centre so the page "steps back" in place
       shell.style.setProperty("--shell-origin", `${scrollY + innerHeight / 2}px`);
+      // one scale factor for the page and (on phones) the menu sheet: both shrink as a picture
       const inset = innerWidth < 768 ? 10 : 58;
-      shell.style.setProperty("--shell-scale", ((innerWidth - inset * 2) / innerWidth).toFixed(4));
+      document.documentElement.style.setProperty("--shell-scale", ((innerWidth - inset * 2) / innerWidth).toFixed(4));
+    }
+    if (shell) {
+      // keep only the part of the page that's on screen, so nothing peeks out under the frame
+      clearTimeout(shell._unclip);
+      const below = Math.max(0, shell.offsetHeight - scrollY - innerHeight);
+      shell.style.clipPath = `inset(${scrollY}px 0 ${below}px 0)`;
     }
     document.body.classList.add("panel-open");
     $$(".menu-toggle").forEach(b => b.setAttribute("aria-expanded", "true"));
     window.__lenis && window.__lenis.stop();
   };
   const close = () => {
+    const shell = $(".page-shell");
+    if (shell) { clearTimeout(shell._unclip); shell._unclip = setTimeout(() => { shell.style.clipPath = ""; }, 1600); }
     document.body.classList.remove("panel-open");
     $$(".menu-toggle").forEach(b => b.setAttribute("aria-expanded", "false"));
     window.__lenis && window.__lenis.start();
