@@ -68,9 +68,6 @@ p { margin: 0; }
 /* white cover for page-to-page fades */
 .page-cover { position: fixed; inset: 0; z-index: 2147483000; background: #fff; opacity: 0; pointer-events: none; }
 
-/* split-letter masks */
-.sw { display: inline-block; white-space: nowrap; }
-.sw { will-change: opacity, filter, transform; }
 [data-split] { visibility: hidden; }
 [data-split].is-split { visibility: visible; }
 
@@ -90,9 +87,9 @@ a, button { -webkit-tap-highlight-color: transparent; }
 
 .small-link {
   font-size: 12px;
-  line-height: 12px;
-  padding: 10px 0;
-  margin: -10px 0;
+  line-height: 16px;   /* room for descenders (g, y, j) inside the roll mask */
+  padding: 8px 0;
+  margin: -8px 0;
 }
 
 /* ---------- header ---------- */
@@ -344,15 +341,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 }
 .preloader.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
 .preloader-logo { width: 150px; height: auto; color: #000; overflow: visible; }
-.preloader-logo path {
-  opacity: 0;
-  filter: blur(6px);
-  transform: translateY(6px);
-  transform-box: fill-box;
-  transition: opacity .55s var(--ease-out), filter .6s var(--ease-out), transform .6s var(--ease-out);
-}
-.preloader.is-in .preloader-logo path { opacity: 1; filter: blur(0); transform: none; }
-.preloader.is-out .preloader-logo path { opacity: 0; filter: blur(4px); transition-duration: .35s; transition-delay: 0s !important; }
+.preloader-logo path { opacity: 0; }  /* GSAP sweeps each letter in and out */
 @keyframes pl-failsafe { to { visibility: hidden; pointer-events: none; opacity: 0; } }
 html.no-preloader .preloader { display: none; }
 

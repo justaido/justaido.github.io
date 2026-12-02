@@ -221,34 +221,6 @@ function initProtected() {
   }, true);
 }
 
-/* ---------- split text into words (for a soft blur + fade reveal) ---------- */
-function splitWords(el) {
-  if (el._split) return el._split;
-  const words = [];
-  const walk = node => {
-    [...node.childNodes].forEach(n => {
-      if (n.nodeType === 3) {
-        const frag = document.createDocumentFragment();
-        n.textContent.split(/(\s+)/).forEach(part => {
-          if (!part) return;
-          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(" ")); return; }
-          const w = document.createElement("span");
-          w.className = "sw";
-          w.textContent = part;
-          frag.appendChild(w);
-          words.push(w);
-        });
-        n.replaceWith(frag);
-      } else if (n.nodeType === 1 && !n.classList.contains("roll-clip")) {
-        walk(n);
-      }
-    });
-  };
-  walk(el);
-  el._split = words;
-  return words;
-}
-
 /* ---------- page intro / reveal ---------- */
 function reveal() {
   const g = G();
@@ -263,17 +235,9 @@ function reveal() {
   g.fromTo(header, { opacity: 0 }, { opacity: 1, duration: .8, ease: "power2.out" });
   fades.forEach(el => el.classList.add("is-revealed"));
   g.fromTo(fades, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .9, ease: "power3.out", stagger: .08, delay: .1 });
-  splits.forEach((el, i) => {
-    const words = splitWords(el);
-    g.set(words, { opacity: 0, filter: "blur(10px)", y: 6 });
-    el.classList.add("is-split");
-    g.to(words, {
-      opacity: 1, filter: "blur(0px)", y: 0,
-      duration: 1.3, ease: "power2.out",
-      stagger: Math.min(.04, 1 / words.length), delay: .15 + i * .08,
-      clearProps: "filter,transform",
-    });
-  });
+  // project text: same motion as the menu items — each block drifts up and fades in, one after another
+  splits.forEach(el => el.classList.add("is-split"));
+  g.fromTo(splits, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .9, ease: "power3.out", stagger: .045, delay: .1 });
 }
 
 /* ---------- media & lower blocks: soft fade-up as they enter the screen ---------- */
@@ -290,12 +254,12 @@ function initInView() {
   });
   const g = G();
   if (!g || !window.IntersectionObserver) { els.forEach(el => { el.style.opacity = 1; }); return; }
-  g.set(els, { opacity: 0, y: 40 });
+  g.set(els, { opacity: 0, y: 16 });
   let queue = [], raf = 0;
   const flush = () => {
     raf = 0;
     queue.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
-    g.to(queue, { opacity: 1, y: 0, duration: 1.4, ease: "power3.out", stagger: .12 });
+    g.to(queue, { opacity: 1, y: 0, duration: .9, ease: "power3.out", stagger: .045 });  // same as menu items
     queue = [];
   };
   const io = new IntersectionObserver(entries => {
@@ -337,30 +301,41 @@ function initTransitions() {
   addEventListener("pageshow", e => { if (e.persisted && cover) g.set(cover, { opacity: 0 }); });
 }
 
-/* ---------- preloader: handwritten logo fades in, then out ---------- */
+/* ---------- preloader: a narrow blurred window sweeps across the logo ----------
+   Each letter blurs in and straight back out, left to right, so only about
+   three letters are visible at any moment. Plays on every page load. */
 async function initPreloader() {
   const pl = $(".preloader");
   if (!pl) return;
-  // plays on every page load (and so after every page-to-page transition)
-  if (reduceMotion) { pl.remove(); return; }
+  const g = G();
+  if (!g) { pl.remove(); return; }
   window.__lenis && window.__lenis.stop();
+  let paths = [];
   try {
     pl.innerHTML = await (await fetch(LOGO_SRC)).text();
     const el = pl.querySelector("svg");
     el.classList.add("preloader-logo");
     el.removeAttribute("width");
     el.removeAttribute("height");
-    $$("path", el)
+    paths = $$("path", el)
       .map(p => { let x = 0; try { x = p.getBBox().x; } catch (_) {} return { p, x }; })
       .sort((a, b) => a.x - b.x)
-      .forEach(({ p }, i) => { p.style.transitionDelay = `${i * 35}ms`; });
-  } catch (_) { /* empty preloader still fades */ }
+      .map(o => o.p);
+  } catch (_) { /* no logo: just fade the white away */ }
+  const IN = .17, OUT = .17, STEP = .1;            // window ≈ (IN+OUT)/STEP ≈ 3 letters
+  g.set(paths, { opacity: 0, filter: "blur(8px)" });
+  const tl = g.timeline();
+  paths.forEach((p, i) => {
+    tl.to(p, { opacity: 1, filter: "blur(0px)", duration: IN, ease: "power1.out" }, i * STEP)
+      .to(p, { opacity: 0, filter: "blur(8px)", duration: OUT, ease: "power1.in" }, i * STEP + IN);
+  });
   await new Promise(resolve => {
-    requestAnimationFrame(() => requestAnimationFrame(() => pl.classList.add("is-in")));
-    // fade in, then straight out — no hold
-    setTimeout(() => pl.classList.add("is-out"), 900);
-    setTimeout(() => { pl.classList.add("is-done"); window.__lenis && window.__lenis.start(); resolve(); }, 1150);
-    setTimeout(() => pl.remove(), 1800);
+    tl.call(() => {
+      pl.classList.add("is-done");
+      window.__lenis && window.__lenis.start();
+      resolve();
+      setTimeout(() => pl.remove(), 700);
+    }, null, Math.max(0, tl.duration() - .1));
   });
 }
 
