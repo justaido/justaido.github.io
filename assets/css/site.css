@@ -24,7 +24,7 @@
   --header-h: 60px;
   --ink: #000;
   --paper: #fff;
-  --panel-backdrop: #000;      /* reference: blue — here: black */
+  --panel-backdrop: #00ff01;   /* same green as the clock dot */
   --ease-out: cubic-bezier(.16, 1, .3, 1);
   --ease-io: cubic-bezier(.65, 0, .35, 1);
 }
@@ -44,7 +44,8 @@ html.lenis, html.lenis body { height: auto; }
 body {
   margin: 0;
   color: var(--ink);
-  background: var(--panel-backdrop);
+  background: var(--paper);
+  transition: background-color .5s;
   font-family: "Medeo Sans", Helvetica, Arial, sans-serif;
   font-size: 18px;
   font-weight: 500;
@@ -69,14 +70,15 @@ p { margin: 0; }
   content: "";
   position: absolute;
   inset: 0;
-  background: #000;
+  background: var(--panel-backdrop);
   opacity: 0;
   pointer-events: none;
   transition: opacity .9s var(--ease-out);
   z-index: 500;
 }
+body.panel-open { background: var(--panel-backdrop); }
 body.panel-open .page-shell { transform: scale(var(--shell-scale, .92)); }
-body.panel-open .page-shell::after { opacity: .45; }
+body.panel-open .page-shell::after { opacity: .5; }
 
 /* ---------- roll links ---------- */
 .roll { display: inline-block; }
@@ -314,7 +316,7 @@ body.panel-open .site-panel { visibility: visible; pointer-events: auto; }
   top: 50%;
   width: 26px;
   height: 1px;
-  background: #fff;
+  background: #000;
   transform: translate(-50%, -50%) rotate(45deg);
 }
 .panel-x::after { transform: translate(-50%, -50%) rotate(-45deg); }
@@ -350,7 +352,7 @@ body.panel-open .panel-divider { transform: scaleX(1); }
 .panel-links { grid-column: 1 / span 4; display: flex; flex-direction: column; align-items: flex-start; row-gap: 14px; padding-top: 25px; }
 .panel-place { grid-column: 5 / span 4; display: flex; flex-direction: column; align-items: flex-start; row-gap: 14px; padding-top: 25px; }
 .panel-brand { grid-column: 9 / span 4; display: flex; flex-direction: column; align-items: flex-end; row-gap: 15px; padding-top: 25px; }
-.panel-text { font-size: 12px; line-height: 12px; }
+.panel-text { font-size: 12px; line-height: 15px; }
 .panel-time { display: flex; align-items: center; column-gap: 8px; font-size: 12px; line-height: 12px; }
 .panel-light { width: 7px; height: 7px; border-radius: 50%; border: 1px solid #000; flex-shrink: 0; }
 .panel-light.is-on { background: #00ff01; border-color: #00ff01; }

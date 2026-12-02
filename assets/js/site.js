@@ -10,16 +10,15 @@ const SITE = {
   // Email / phone are never written in plain text: `enc` is the address
   // reversed and base64-encoded, decoded only when a person clicks.
   // Encode in the browser console:  btoa([..."you@site.com"].reverse().join(""))
-  // TODO: replace placeholders with real links
   links: [
-    { label: "Email", protect: "mailto", enc: "bW9jLmVscG1heGVAb2xsZWg=" },
-    { label: "Instagram", href: "#" },
-    { label: "YouTube", href: "#" },
-    { label: "Telegram", href: "#" },
+    { label: "Email", protect: "mailto", enc: "bW9jLmxpYW1nQG9kaWF2ZXlhdG5hbWE=" },
+    { label: "WhatsApp", protect: "wa", enc: "OTkwMDA2NjYwNzc=" },
+    { label: "Instagram", href: "https://instagram.com/justaido" },
+    { label: "Telegram", href: "https://t.me/justaido" },
   ],
   city: "Almaty, KZ",
   timeZone: "Asia/Almaty",
-  tz: "ALMT",
+  tz: "GMT+5",
   statement: "Have a story, a project, or just want to say salam? Let’s talk.",
   nav: [
     { label: "Work", href: "/" },
@@ -301,7 +300,10 @@ function initProtected() {
     if (!a) return;
     e.preventDefault();
     const value = decode(a.dataset.enc);
-    location.href = a.dataset.protect === "tel" ? `tel:${value}` : `mailto:${value}`;
+    const kind = a.dataset.protect;
+    if (kind === "wa") window.open(`https://wa.me/${value}`, "_blank", "noopener");
+    else if (kind === "tel") location.href = `tel:+${value}`;
+    else location.href = `mailto:${value}`;
   });
 }
 
