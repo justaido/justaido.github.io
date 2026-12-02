@@ -117,8 +117,7 @@ function renderChrome() {
    layer -1 blue backdrop · layer 0 page · layer +1 menu.
    Open: blue fades in while the page shrinks (as a picture, no reflow); the menu
    rises over it full-bleed and shrinks with the page to reveal the frame; then
-   its contents drift in one after another. Close: contents fade, the menu drops
-   away in front, then the page settles back and the blue fades out. */
+   its contents drift in one after another. Close: the same timeline in reverse. */
 function initPanel() {
   const shell = $(".page-shell");
   const root = $(".site-panel");
@@ -180,14 +179,10 @@ function initPanel() {
     open = false;
     expanded(false);
     const g = G();
-    if (!g) return done();
-    if (tl) tl.kill();
-    tl = g.timeline({ onComplete: done })
-      .to(items, { opacity: 0, duration: .25, ease: "power2.in" }, 0)
-      .to(line, { scaleX: 0, transformOrigin: "100% 50%", duration: .5, ease: "power3.in" }, 0)
-      .to(card, { y: innerHeight, duration: .7, ease: "power3.in" }, .1)       // menu leaves first, in front
-      .to(shell, { scale: 1, opacity: 1, duration: 1, ease: "power3.inOut" }, .55)
-      .to(bd, { opacity: 0, duration: 1, ease: "power2.inOut" }, .6);
+    if (!g || !tl) return done();
+    // closing is the opening played backwards: same curves, mirrored order
+    tl.eventCallback("onReverseComplete", done);
+    tl.reverse();
   }
 
   document.addEventListener("click", e => {
