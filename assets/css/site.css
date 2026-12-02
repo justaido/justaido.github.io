@@ -24,7 +24,8 @@
   --header-h: 60px;
   --ink: #000;
   --paper: #fff;
-  --panel-backdrop: #0052fe;   /* menu frame: blue */
+  --accent: #e30613;           /* Swiss red — the one accent colour */
+  --panel-backdrop: var(--accent);
   --ease-out: cubic-bezier(.16, 1, .3, 1);
   /* footer / menu credit line — one shared style */
   --credit-size: 12px;
@@ -79,11 +80,13 @@ p { margin: 0; }
 @media (hover: hover) and (pointer: fine) {
   .roll:hover .roll-text,
   .roll:focus-visible .roll-text { transform: translateY(-100%); }
+  .roll-clone { color: var(--accent); }   /* the line that rolls in on hover */
+  .panel-page:hover { color: var(--accent); }
 }
 /* touch: a soft dim on press instead of the roll */
 a, button { -webkit-tap-highlight-color: transparent; }
 .roll, .panel-page { transition: color .35s ease; }
-.roll:active, .panel-page:active { color: #9a9a9a; transition-duration: .08s; }
+.roll:active, .panel-page:active { color: var(--accent); transition-duration: .08s; }
 
 .small-link {
   font-size: 12px;
