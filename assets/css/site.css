@@ -45,6 +45,8 @@ body {
   margin: 0;
   color: var(--ink);
   background: var(--paper);
+  /* closing: the blue frame fades out slowly while the page settles back */
+  transition: background-color 1s .15s var(--ease-io);
   font-family: "Medeo Sans", Helvetica, Arial, sans-serif;
   font-size: 18px;
   font-weight: 500;
@@ -63,8 +65,9 @@ p { margin: 0; }
   background: var(--paper);
   min-height: 100vh;
   transform-origin: 50% var(--shell-origin, 50vh);
-  transition: transform .9s var(--ease-out), border-radius .9s var(--ease-out);
+  transition: transform 1s var(--ease-io);
 }
+body.panel-open .page-shell { transition: transform .9s var(--ease-out); }
 .page-shell::after {
   content: "";
   position: absolute;
@@ -72,10 +75,10 @@ p { margin: 0; }
   background: #000;
   opacity: 0;
   pointer-events: none;
-  transition: opacity .9s var(--ease-out);
+  transition: opacity 1s var(--ease-io);
   z-index: 500;
 }
-body.panel-open { background: var(--panel-backdrop); }
+body.panel-open { background: var(--panel-backdrop); transition: background-color .5s var(--ease-out); }
 body.panel-open .page-shell { transform: scale(var(--shell-scale, .92)); }
 body.panel-open .page-shell::after { opacity: .45; }
 
