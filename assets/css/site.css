@@ -233,6 +233,9 @@ body.panel-open .page-shell::after { opacity: .45; }
 .text-body p + p { margin-top: 1em; }
 
 .proj-end { padding-top: 175px; padding-bottom: 160px; row-gap: 0; }
+.proj-scope { grid-column: 1 / span 7; display: flex; flex-direction: column; margin-bottom: 60px; }
+.scope-list { font-size: 14px; line-height: 20px; font-weight: 300; font-style: italic; color: #555; }
+.scope-sep { color: #bbb; padding: 0 .15em; }
 .proj-credits { grid-column: 1 / span 7; display: flex; flex-direction: column; row-gap: 24px; }
 .proj-credit-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px 25px; }
 .proj-next { grid-column: 1 / -1; padding-top: 80px; }
@@ -401,7 +404,8 @@ html.no-preloader .preloader { display: none; }
   .proj-k { font-size: 9px; line-height: 9px; margin-bottom: 5px; }
   .proj-v { font-size: 14px; line-height: 16px; }
   .proj-end { padding-top: 80px; padding-bottom: 80px; }
-  .proj-credits { grid-column: 1 / -1; }
+  .proj-credits, .proj-scope { grid-column: 1 / -1; }
+  .proj-scope { margin-bottom: 40px; }
   .proj-next { padding-top: 40px; }
 
   .page-hero { min-height: auto; padding-top: 90px; padding-bottom: 80px; row-gap: 40px; }
