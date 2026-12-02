@@ -180,8 +180,10 @@ function initPanel() {
     const g = G();
     if (!g || !tl) return done();
     // closing is the opening played backwards: same curves, mirrored order
+    // played faster backwards: the open has a long staggered tail (menu items),
+    // which in reverse would hold the menu on screen before it starts to leave
     tl.eventCallback("onReverseComplete", done);
-    tl.reverse();
+    tl.timeScale(1.8).reverse();
   }
 
   document.addEventListener("click", e => {
