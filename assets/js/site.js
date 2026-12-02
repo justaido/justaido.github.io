@@ -58,7 +58,7 @@ function renderChrome() {
     header.className = "site-header";
     header.innerHTML = `
       <div class="header-inner">
-        <a class="header-logo-link" href="/" aria-label="Home"><img class="header-logo" src="${LOGO_SRC}" alt="${SITE.name} logo"></a>
+        <a class="header-logo-link" href="/" aria-label="Home"><img class="header-logo" src="${LOGO_SRC}?v=2612030230" alt="${SITE.name} logo"></a>
         <nav class="header-nav">
           ${SITE.nav.map(n => roll(n.label, { href: n.href, attrs: here === n.href ? 'aria-current="page"' : "" })).join("")}
           ${roll("Contact", { href: "#contact", attrs: 'data-panel="open" aria-haspopup="dialog"' })}
@@ -78,7 +78,7 @@ function renderChrome() {
         ${kind === "links"
           ? `<div class="footer-links">${SITE.links.map(l => linkFor(l)).join("")}</div>`
           : `<div class="footer-brand">
-               <a href="/" aria-label="Home"><img class="footer-logo" src="${LOGO_SRC}" alt="${SITE.name} logo" loading="lazy"></a>
+               <a href="/" aria-label="Home"><img class="footer-logo" src="${LOGO_SRC}?v=2612030230" alt="${SITE.name} logo" loading="lazy"></a>
                <div class="credit">${SITE.copyright}</div>
              </div>`}
       </div>`;
@@ -106,7 +106,7 @@ function renderChrome() {
       </div>
       <div class="panel-brand">
         <div class="credit" ${it}>${SITE.copyright}</div>
-        <img class="footer-logo" src="${LOGO_SRC}" alt="" ${it}>
+        <img class="footer-logo" src="${LOGO_SRC}?v=2612030230" alt="" ${it}>
       </div>
     </div>`;
   document.body.appendChild(panel);
