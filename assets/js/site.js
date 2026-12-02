@@ -18,7 +18,7 @@ const SITE = {
     { label: "Instagram", href: "https://instagram.com/justaido" },
     { label: "Telegram", href: "https://t.me/justaido" },
   ],
-  city: "Almaty, KZ",
+  city: "Almaty, ALA, KZ",
   timeZone: "Asia/Almaty",
   tz: "ALA",
   statement: "Have a story, a project, or just want to say salam? Let’s talk.",
@@ -102,8 +102,7 @@ function renderChrome() {
       <div class="panel-divider"></div>
       <div class="panel-links">${SITE.links.map(l => linkFor(l, "small-link", it)).join("")}</div>
       <div class="panel-place">
-        <div class="panel-text" ${it}>${SITE.city}</div>
-        <div class="panel-time" ${it}><span class="panel-light is-on"></span><span data-clock></span></div>
+        <div class="panel-time" ${it}><span>${SITE.city}</span><span class="panel-light is-on"></span><span data-clock></span></div>
       </div>
       <div class="panel-brand">
         <div class="credit" ${it}>${SITE.copyright}</div>
@@ -200,7 +199,7 @@ function initClock() {
   const el = $("[data-clock]");
   if (!el) return;
   const fmt = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: SITE.timeZone });
-  const tick = () => { el.textContent = `${fmt.format(new Date())} ${SITE.tz}`; };
+  const tick = () => { el.textContent = fmt.format(new Date()); };
   tick();
   setInterval(tick, 15000);
 }
