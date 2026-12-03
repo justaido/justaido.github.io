@@ -295,8 +295,18 @@ function initInView(delay = 0) {
     });
     if (queue.length && !raf) raf = requestAnimationFrame(flush);
   }, { rootMargin: "0px 0px -8% 0px", threshold: .05 });
-  // first-screen media waits until the text has arrived
-  setTimeout(() => els.forEach(el => io.observe(el)), delay * 1000);
+  // media (videos, photos): after the text, they all come in one after another —
+  // the first one first, the rest right behind it, without waiting for scroll.
+  // Other blocks (scope, next project) still appear as they enter the screen.
+  const media = els.filter(el => el.classList.contains("proj-media") || el.closest(".proj-media-col"));
+  const rest = els.filter(el => !media.includes(el));
+  setTimeout(() => {
+    media.forEach((el, i) => setTimeout(() => {
+      g.to(el, { opacity: 1, y: 0, duration: .9, ease: "power3.out" });
+      setTimeout(() => showMedia(el), 350);
+    }, i * 250));
+    rest.forEach(el => io.observe(el));
+  }, delay * 1000);
 }
 
 /* ---------- leaving: white fade, then navigate ---------- */
