@@ -454,6 +454,88 @@ function initHeaderBacking() {
   addEventListener("scroll", () => set(scrollY), { passive: true });
 }
 
+/* ---------- photo slider: autoplay + swipe, progress dots ---------- */
+function initSliders() {
+  $$("[data-slider]").forEach(root => {
+    const track = $(".slider-track", root);
+    const slides = [...track.children];
+    const n = slides.length;
+    if (n < 2) return;
+    // clones at both ends make the loop seamless
+    const first = slides[0].cloneNode(true), last = slides[n - 1].cloneNode(true);
+    [first, last].forEach(c => c.setAttribute("aria-hidden", "true"));
+    track.append(first);
+    track.prepend(last);
+
+    const nav = document.createElement("div");
+    nav.className = "slider-dots";
+    const dots = slides.map((_, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("aria-label", `Кадр ${i + 1}`);
+      b.append(document.createElement("i"));
+      b.addEventListener("click", () => go(i + 1));
+      nav.append(b);
+      return b;
+    });
+    root.append(nav);
+    if (!reduceMotion) root.classList.add("is-auto");
+
+    let pos = 1;
+    const place = (animate, dx = 0) => {
+      track.style.transition = animate && !reduceMotion ? "" : "none";
+      track.style.transform = `translate3d(calc(${-pos * 100}% + ${dx}px), 0, 0)`;
+    };
+    const mark = () => dots.forEach((d, i) => d.classList.toggle("is-on", i === (pos - 1 + n) % n));
+    const normalize = () => {
+      if (pos !== 0 && pos !== n + 1) return;
+      pos = pos === 0 ? n : 1;
+      place(false);
+      track.offsetWidth; // apply the jump before the next transition
+    };
+    const go = to => { pos = Math.max(0, Math.min(n + 1, to)); place(true); mark(); if (reduceMotion) normalize(); };
+    const step = d => { normalize(); go(pos + d); };
+
+    track.addEventListener("transitionend", e => { if (e.target === track) normalize(); });
+    nav.addEventListener("animationend", () => step(1));
+
+    let x0 = null, y0 = 0, dx = 0, t0 = 0, axis = "";
+    root.addEventListener("pointerdown", e => {
+      if (e.button || e.target.closest(".slider-dots")) return;
+      normalize();
+      x0 = e.clientX; y0 = e.clientY; dx = 0; axis = ""; t0 = e.timeStamp;
+    });
+    root.addEventListener("pointermove", e => {
+      if (x0 === null) return;
+      const mx = e.clientX - x0, my = e.clientY - y0;
+      if (!axis && Math.hypot(mx, my) > 6) {
+        axis = Math.abs(mx) > Math.abs(my) ? "x" : "y";
+        if (axis === "x") { root.setPointerCapture(e.pointerId); root.classList.add("is-held"); }
+      }
+      if (axis !== "x") return;
+      dx = mx;
+      place(false, dx);
+    });
+    const release = e => {
+      if (x0 === null) return;
+      x0 = null;
+      root.classList.remove("is-held");
+      if (axis !== "x") return;
+      const flick = Math.abs(dx) / Math.max(1, e.timeStamp - t0) > .35;
+      if (Math.abs(dx) > root.clientWidth * .2 || (flick && Math.abs(dx) > 20)) go(pos + (dx < 0 ? 1 : -1));
+      else place(true);
+    };
+    root.addEventListener("pointerup", release);
+    root.addEventListener("pointercancel", release);
+
+    // the timer only runs while the slider is on screen
+    new IntersectionObserver(([e]) => root.classList.toggle("is-visible", e.isIntersecting), { threshold: .5 }).observe(root);
+
+    place(false);
+    mark();
+  });
+}
+
 /* ---------- boot ---------- */
 renderChrome();
 initProtected();
@@ -463,5 +545,6 @@ initLenis();
 initHeaderBacking();
 initRows();
 initProjectLayout();
+initSliders();
 initTransitions();
 initPreloader().then(() => { const textDone = reveal(); initInView(textDone); });
