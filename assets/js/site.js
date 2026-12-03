@@ -266,10 +266,11 @@ function initInView(delay = 0) {
   // Iframes carry onload="this.dataset.loaded=1" in the HTML, so a load that
   // happens before this script runs is never missed; a 3s fallback covers the rest.
   const showMedia = box => {
-    $$("iframe, img", box).forEach(m => {
+    $$("iframe, img, video", box).forEach(m => {
       const done = () => m.classList.add("is-loaded");
-      if (m.dataset.loaded || (m.tagName === "IMG" && m.complete && m.naturalWidth)) return void setTimeout(done, 150);
-      m.addEventListener("load", done, { once: true });
+      if (m.tagName === "VIDEO") m.play().catch(() => {});
+      if (m.dataset.loaded || (m.tagName === "IMG" && m.complete && m.naturalWidth) || (m.tagName === "VIDEO" && m.readyState >= 2)) return void setTimeout(done, 150);
+      m.addEventListener(m.tagName === "VIDEO" ? "loadeddata" : "load", done, { once: true });
       setTimeout(done, 3000);
     });
   };
