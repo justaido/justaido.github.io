@@ -423,12 +423,23 @@ function initLenis() {
   else { const raf = t => { lenis.raf(t); requestAnimationFrame(raf); }; requestAnimationFrame(raf); }
 }
 
+/* ---------- header: frosted backing after a little scroll ---------- */
+function initHeaderBacking() {
+  const h = $(".site-header");
+  if (!h) return;
+  const set = y => h.classList.toggle("is-scrolled", y > 8);
+  set(scrollY);
+  if (window.__lenis) window.__lenis.on("scroll", l => set(l.scroll));
+  addEventListener("scroll", () => set(scrollY), { passive: true });
+}
+
 /* ---------- boot ---------- */
 renderChrome();
 initProtected();
 initPanel();
 initClock();
 initLenis();
+initHeaderBacking();
 initRows();
 initProjectLayout();
 initTransitions();
