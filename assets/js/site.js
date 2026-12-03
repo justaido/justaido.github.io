@@ -22,11 +22,11 @@ const SITE = {
   timeZone: "Asia/Almaty",
   tz: "ALA",
   offHours: [23, 6],   // red dot daily from 23:00 to 06:00 (Almaty), green otherwise
-  statement: "Have a story, a project, or just want to say salam? Let’s talk.",
+  statement: "Есть история, проект или просто хотите сказать «Ас-саляму алейкум»? Давайте поговорим.",
   nav: [
-    { label: "Work", href: "/" },
-    { label: "Vault", href: "/vault/" },
-    { label: "About", href: "/about/" },
+    { label: "Работы", href: "/" },
+    { label: "Архив", href: "/vault/" },
+    { label: "Обо мне", href: "/about/" },
   ],
 };
 
@@ -62,7 +62,7 @@ function renderChrome() {
         <a class="header-logo-link" href="/" aria-label="Home"><img class="header-logo" src="${LOGO_SRC}?v=2612030230" alt="${SITE.name} logo"></a>
         <nav class="header-nav">
           ${SITE.nav.map(n => roll(n.label, { href: n.href, attrs: here === n.href ? 'aria-current="page"' : "" })).join("")}
-          ${roll("Contact", { href: "#contact", attrs: 'data-panel="open" aria-haspopup="dialog"' })}
+          ${roll("Контакты", { href: "#contact", attrs: 'data-panel="open" aria-haspopup="dialog"' })}
         </nav>
         <button class="menu-toggle roll" data-panel="open" aria-haspopup="dialog" aria-expanded="false"><span class="roll-clip"><span class="roll-text">Menu</span><span class="roll-text roll-clone" aria-hidden="true">Menu</span></span></button>
       </div>`;
