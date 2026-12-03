@@ -1,6 +1,7 @@
 # Search engines may index the portfolio.
 User-agent: *
 Allow: /
+Disallow: /links/
 
 # AI / dataset crawlers — opt out of scraping for training.
 User-agent: GPTBot
