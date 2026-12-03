@@ -246,7 +246,7 @@ function reveal() {
   if (!g) {
     fades.forEach(el => el.classList.add("is-revealed"));
     splits.forEach(el => el.classList.add("is-split"));
-    return;
+    return 0;
   }
   g.fromTo(header, { opacity: 0 }, { opacity: 1, duration: .8, ease: "power2.out" });
   fades.forEach(el => el.classList.add("is-revealed"));
@@ -254,29 +254,37 @@ function reveal() {
   // project text: same motion as the menu items — each block drifts up and fades in, one after another
   splits.forEach(el => el.classList.add("is-split"));
   g.fromTo(splits, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .9, ease: "power3.out", stagger: .045, delay: .1 });
+  // the moment the text has (mostly) settled — media waits for this
+  return splits.length ? .1 + (splits.length - 1) * .045 + .6 : 0;
 }
 
 /* ---------- media & lower blocks: soft fade-up as they enter the screen ---------- */
-function initInView() {
+function initInView(delay = 0) {
   const els = $$("[data-inview]");
   if (!els.length) return;
-  // images fade in once loaded. (Players are never hidden: an iframe can finish
-  // loading before we start listening, which used to leave it invisible.)
-  $$("img", document.querySelector(".proj-media-col") || document.body).forEach(m => {
-    if (!m.closest("[data-inview]")) return;
-    if (m.complete && m.naturalWidth) return;
-    m.classList.add("media-fade");
-    m.addEventListener("load", () => m.classList.add("is-loaded"), { once: true });
-    m.addEventListener("error", () => m.classList.add("is-loaded"), { once: true });
-  });
+  // media: the light placeholder shows first, then the player/image fades in.
+  // Iframes carry onload="this.dataset.loaded=1" in the HTML, so a load that
+  // happens before this script runs is never missed; a 3s fallback covers the rest.
+  const showMedia = box => {
+    $$("iframe, img", box).forEach(m => {
+      const done = () => m.classList.add("is-loaded");
+      if (m.dataset.loaded || (m.tagName === "IMG" && m.complete && m.naturalWidth)) return void setTimeout(done, 150);
+      m.addEventListener("load", done, { once: true });
+      setTimeout(done, 3000);
+    });
+  };
   const g = G();
-  if (!g || !window.IntersectionObserver) { els.forEach(el => { el.style.opacity = 1; }); return; }
+  if (!g || !window.IntersectionObserver) { els.forEach(el => { el.style.opacity = 1; showMedia(el); }); return; }
   g.set(els, { opacity: 0, y: 16 });
   let queue = [], raf = 0;
   const flush = () => {
     raf = 0;
     queue.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
-    g.to(queue, { opacity: 1, y: 0, duration: .9, ease: "power3.out", stagger: .045 });  // same as menu items
+    const batch = queue;
+    g.to(batch, {
+      opacity: 1, y: 0, duration: .9, ease: "power3.out", stagger: .045,  // same as menu items
+      onStart: () => batch.forEach((el, i) => setTimeout(() => showMedia(el), 350 + i * 45)),
+    });
     queue = [];
   };
   const io = new IntersectionObserver(entries => {
@@ -287,7 +295,8 @@ function initInView() {
     });
     if (queue.length && !raf) raf = requestAnimationFrame(flush);
   }, { rootMargin: "0px 0px -8% 0px", threshold: .05 });
-  els.forEach(el => io.observe(el));
+  // first-screen media waits until the text has arrived
+  setTimeout(() => els.forEach(el => io.observe(el)), delay * 1000);
 }
 
 /* ---------- leaving: white fade, then navigate ---------- */
@@ -444,4 +453,4 @@ initHeaderBacking();
 initRows();
 initProjectLayout();
 initTransitions();
-initPreloader().then(() => { reveal(); initInView(); });
+initPreloader().then(() => { const textDone = reveal(); initInView(textDone); });
