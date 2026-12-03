@@ -260,13 +260,14 @@ function reveal() {
 function initInView() {
   const els = $$("[data-inview]");
   if (!els.length) return;
-  // iframes / images fade in once their content has actually loaded
-  $$("iframe, img", document.querySelector(".proj-media-col") || document.body).forEach(m => {
+  // images fade in once loaded. (Players are never hidden: an iframe can finish
+  // loading before we start listening, which used to leave it invisible.)
+  $$("img", document.querySelector(".proj-media-col") || document.body).forEach(m => {
     if (!m.closest("[data-inview]")) return;
+    if (m.complete && m.naturalWidth) return;
     m.classList.add("media-fade");
-    const done = () => m.classList.add("is-loaded");
-    if (m.tagName === "IMG" && m.complete && m.naturalWidth) done();
-    else m.addEventListener("load", done, { once: true });
+    m.addEventListener("load", () => m.classList.add("is-loaded"), { once: true });
+    m.addEventListener("error", () => m.classList.add("is-loaded"), { once: true });
   });
   const g = G();
   if (!g || !window.IntersectionObserver) { els.forEach(el => { el.style.opacity = 1; }); return; }
