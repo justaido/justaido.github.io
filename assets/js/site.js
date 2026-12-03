@@ -22,7 +22,7 @@ const SITE = {
   timeZone: "Asia/Almaty",
   tz: "ALA",
   offHours: [23, 6],   // red dot daily from 23:00 to 06:00 (Almaty), green otherwise
-  statement: "Есть история, проект или просто хотите сказать «Ас-саляму алейкум»? Давайте поговорим.",
+  statement: "Не всё нужно придумывать. Кое-что нужно заметить.",
   nav: [
     { label: "Работы", href: "/" },
     { label: "Архив", href: "/vault/" },
