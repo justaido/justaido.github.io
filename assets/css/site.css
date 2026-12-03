@@ -238,7 +238,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .text-body p + p { margin-top: 1em; }
 
 .proj-end { padding-top: 175px; padding-bottom: 160px; row-gap: 0; }
-.scope-list { font-size: 14px; line-height: 20px; font-weight: 300; font-style: italic; color: #555; }
+.scope-list { font-size: 18px; line-height: 28px; }
 .scope-sep { color: #bbb; padding: 0 .15em; }
 .proj-credits { grid-column: 1 / span 7; display: flex; flex-direction: column; row-gap: 12px; margin-bottom: 60px; }
 .proj-credit-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px 25px; }
@@ -420,7 +420,7 @@ html.no-preloader .preloader { display: none; }
   .proj-meta { column-gap: 10px; }
   .proj-meta.is-lead { margin-bottom: 20px; }
   .proj-k { font-size: 9px; line-height: 9px; margin-bottom: 5px; }
-  .proj-v { font-size: 14px; line-height: 16px; }
+  .proj-v, .scope-list { font-size: 14px; line-height: 16px; }
   .proj-end { padding-top: 80px; padding-bottom: 80px; }
   .proj-credits { grid-column: 1 / -1; }
   .proj-next { padding-top: 40px; }
