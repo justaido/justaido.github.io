@@ -427,7 +427,7 @@ function initProjectLayout() {
     if (isMobile()) { main.style.paddingTop = ""; return; }
     main.style.paddingTop = "0px";
     const top = main.getBoundingClientRect().top + scrollY;
-    main.style.paddingTop = Math.max(60, innerHeight - 25 - Math.max(first.offsetHeight, info.offsetHeight) - top) + "px";
+    main.style.paddingTop = Math.max(60, innerHeight - 25 - Math.max(first ? first.offsetHeight : 0, info.offsetHeight) - top) + "px";
   };
   align();
   addEventListener("load", align);
