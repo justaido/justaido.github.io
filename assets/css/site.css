@@ -243,7 +243,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .scope-sep { color: #bbb; padding: 0 .15em; }
 .proj-credits { grid-column: 1 / span 7; display: flex; flex-direction: column; row-gap: 12px; margin-bottom: 60px; }
 .proj-credit-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px 25px; }
-.proj-next { grid-column: 1 / -1; padding-top: 80px; padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+.proj-next { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; padding-top: 80px; padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
 
 /* ---------- simple pages (about / vault) ---------- */
 .page-hero {
