@@ -114,8 +114,8 @@ function renderChrome() {
 }
 
 /* ---------- contact panel ----------
-   layer -1 blue backdrop · layer 0 page · layer +1 menu.
-   Open: blue fades in while the page shrinks (as a picture, no reflow); the menu
+   layer -1 red backdrop · layer 0 page · layer +1 menu.
+   Open: red fades in while the page shrinks (as a picture, no reflow); the menu
    rises over it full-bleed and shrinks with the page to reveal the frame; then
    its contents drift in one after another. Close: the same timeline in reverse. */
 function initPanel() {
@@ -265,9 +265,24 @@ function initInView(delay = 0) {
   // media: the light placeholder shows first, then the player/image fades in.
   // Iframes carry onload="this.dataset.loaded=1" in the HTML, so a load that
   // happens before this script runs is never missed; a 3s fallback covers the rest.
+  // videos marked preload="none" start loading only when they get close to the screen
+  const lazy = window.IntersectionObserver && new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      lazy.unobserve(e.target);
+      e.target.play().catch(() => {});
+    });
+  }, { rootMargin: "50% 0px" });
   const showMedia = box => {
     $$("iframe, img, video", box).forEach(m => {
       const done = () => m.classList.add("is-loaded");
+      if (m.tagName === "VIDEO" && m.preload === "none" && lazy) {
+        // fade in with the poster, same timing as the other media
+        const poster = new Image();
+        poster.onload = poster.onerror = () => setTimeout(done, 150);
+        poster.src = m.poster;
+        return void lazy.observe(m);
+      }
       if (m.tagName === "VIDEO") m.play().catch(() => {});
       if (m.dataset.loaded || (m.tagName === "IMG" && m.complete && m.naturalWidth) || (m.tagName === "VIDEO" && m.readyState >= 2)) return void setTimeout(done, 150);
       m.addEventListener(m.tagName === "VIDEO" ? "loadeddata" : "load", done, { once: true });
@@ -298,7 +313,7 @@ function initInView(delay = 0) {
   }, { rootMargin: "0px 0px -8% 0px", threshold: .05 });
   // media (videos, photos): after the text, they all come in one after another —
   // the first one first, the rest right behind it, without waiting for scroll.
-  // Other blocks (scope, next project) still appear as they enter the screen.
+  // Other blocks (credits, next project) still appear as they enter the screen.
   const media = els.filter(el => el.classList.contains("proj-media") || el.closest(".proj-media-col"));
   const rest = els.filter(el => !media.includes(el));
   setTimeout(() => {
