@@ -427,6 +427,26 @@ function initRows() {
   });
 }
 
+/* ---------- project page: Credits sit under Role on desktop, below the media on phones ---------- */
+function initCredits() {
+  const credits = $(".proj-credits"), info = $(".proj-info"), end = $(".proj-end");
+  if (!credits || !info || !end) return;
+  const phone = matchMedia("(max-width: 767px)");
+  const place = () => {
+    if (phone.matches) return end.prepend(credits);
+    // in the right column it appears together with the text
+    if (credits.hasAttribute("data-inview")) {
+      credits.removeAttribute("data-inview");
+      credits.setAttribute("data-split", "");
+      credits.removeAttribute("style");
+      if ($("[data-split].is-split")) credits.classList.add("is-split");
+    }
+    info.append(credits);
+  };
+  place();
+  phone.addEventListener("change", place);
+}
+
 /* ---------- project page: first-screen alignment ---------- */
 function initProjectLayout() {
   const col = $(".proj-media-col");
@@ -553,6 +573,7 @@ initClock();
 initLenis();
 initHeaderBacking();
 initRows();
+initCredits();
 initProjectLayout();
 initSliders();
 initTransitions();
