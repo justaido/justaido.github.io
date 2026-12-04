@@ -536,27 +536,12 @@ function initSliders() {
   });
 }
 
-/* ---------- YouTube: poster first, real player on tap ---------- */
-function initYouTubeLite() {
-  document.addEventListener("click", e => {
-    const b = e.target.closest(".yt-lite");
-    if (!b) return;
-    const f = document.createElement("iframe");
-    f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&rel=0&playsinline=1`;
-    f.title = b.getAttribute("aria-label") || "YouTube";
-    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen; web-share";
-    f.allowFullscreen = true;
-    b.replaceWith(f);
-  });
-}
-
 /* ---------- boot ---------- */
 renderChrome();
 initProtected();
 initPanel();
 initClock();
 initLenis();
-initYouTubeLite();
 initHeaderBacking();
 initRows();
 initProjectLayout();
