@@ -20,7 +20,6 @@ const SITE = {
   ],
   city: "Almaty, ALA, KZ",
   timeZone: "Asia/Almaty",
-  tz: "ALA",
   offHours: [23, 6],   // red dot daily from 23:00 to 06:00 (Almaty), green otherwise
   statement: "Не всё нужно придумывать. Кое-что нужно заметить.",
   nav: [
@@ -125,7 +124,7 @@ function initPanel() {
   const card = $(".panel-card", root);
   const line = $(".panel-divider", root);
   const items = $$("[data-panel-item]", root);
-  let open = false, tl = null, unclip;
+  let open = false, tl = null;
 
   const lock = on => {
     if (window.__lenis) on ? window.__lenis.stop() : window.__lenis.start();
@@ -232,7 +231,6 @@ function initProtected() {
     const value = decode(a.dataset.enc);
     const kind = a.dataset.protect;
     if (kind === "wa") window.open(`https://wa.me/${value}`, "_blank", "noopener");
-    else if (kind === "tel") location.href = `tel:+${value}`;
     else location.href = `mailto:${value}`;
   }, true);
 }
@@ -429,14 +427,10 @@ function initRows() {
   });
 }
 
-/* ---------- project page: media fade-in + first-screen alignment ---------- */
+/* ---------- project page: first-screen alignment ---------- */
 function initProjectLayout() {
   const col = $(".proj-media-col");
   if (!col) return;
-  $$(".proj-img", col).forEach(im => {
-    const done = () => im.classList.add("is-loaded");
-    im.complete && im.naturalWidth ? done() : im.addEventListener("load", done, { once: true });
-  });
   // desktop: push the first piece down so it sits on the bottom edge of the first screen
   const main = $(".proj-main"), info = $(".proj-info"), first = col.firstElementChild;
   const align = () => {
@@ -562,4 +556,5 @@ initRows();
 initProjectLayout();
 initSliders();
 initTransitions();
+document.documentElement.classList.add("js"); // switches off the CSS fallback
 initPreloader().then(() => { const textDone = reveal(); initInView(textDone); });

@@ -257,7 +257,6 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .scope-list { font-size: 18px; line-height: 28px; }
 .scope-sep { color: #bbb; padding: 0 .15em; }
 .proj-credits { grid-column: 1 / span 7; display: flex; flex-direction: column; row-gap: 12px; margin-bottom: 60px; }
-.proj-credit-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px 25px; }
 .proj-next { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; padding-top: 80px; padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
 
 /* ---------- simple pages (about / vault) ---------- */
@@ -372,7 +371,6 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .panel-links { grid-column: 1 / span 4; display: flex; flex-direction: column; align-items: flex-start; row-gap: 14px; padding-top: 25px; }
 .panel-place { grid-column: 5 / span 4; display: flex; flex-direction: column; align-items: flex-start; row-gap: 14px; padding-top: 25px; }
 .panel-brand { grid-column: 9 / span 4; display: flex; flex-direction: column; align-items: flex-end; row-gap: 15px; padding-top: 25px; }
-.panel-text { font-size: 12px; line-height: 15px; }
 .panel-brand .credit { text-align: right; }
 .panel-time { display: flex; align-items: center; column-gap: 8px; font-size: 12px; line-height: 12px; }
 .panel-light { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--ink); flex-shrink: 0; }
@@ -396,11 +394,17 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .preloader-logo { width: 150px; height: auto; color: var(--ink); overflow: visible; }
 .preloader-logo path { opacity: 0; }  /* GSAP sweeps each letter in and out */
 @keyframes pl-failsafe { to { visibility: hidden; pointer-events: none; opacity: 0; } }
-html.no-preloader .preloader { display: none; }
 
 /* page reveal */
 .reveal { opacity: 0; }
 .reveal.is-revealed { opacity: 1; }
+
+/* fallback: if site.js never runs (it sets html.js), show hidden content anyway */
+html:not(.js) .reveal,
+html:not(.js) [data-split],
+html:not(.js) [data-inview],
+html:not(.js) .media-fade { animation: show-failsafe 0s 4s forwards; }
+@keyframes show-failsafe { to { opacity: 1; visibility: visible; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
