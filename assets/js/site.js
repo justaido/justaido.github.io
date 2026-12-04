@@ -2,7 +2,7 @@
    amantayev — portfolio scripts
    Shared header / footer / contact panel are rendered from SITE below,
    so contact details only need to be edited here.
-   Motion: GSAP (core) + Lenis, both loaded from CDN before this file.
+   Motion: GSAP (core) + Lenis, both from assets/js/vendor, loaded before this file.
    ========================================================================== */
 
 const SITE = {

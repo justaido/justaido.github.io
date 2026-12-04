@@ -2,6 +2,8 @@
 User-agent: *
 Allow: /
 
+Sitemap: https://justaido.github.io/sitemap.xml
+
 # AI / dataset crawlers — opt out of scraping for training.
 User-agent: GPTBot
 Disallow: /
