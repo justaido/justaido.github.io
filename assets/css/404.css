@@ -16,12 +16,12 @@ body.page-404 { background: #171717; }
 .nf-center { width: 100%; }
 @font-face { font-family: "Obel Mono 404"; src: url("/assets/fonts/ObelMono-404.woff2") format("woff2"); font-display: block; }
 /* label on the left, 404 across the full width, link on the right */
-.nf-k, .nf-link { font-size: 16px; line-height: 20px; font-weight: 400; }
+.nf-k, .nf-link { font-size: 12px; line-height: 16px; font-weight: 300; }
 .nf-k { opacity: .75; width: fit-content; }
-.nf-code { position: relative; margin: 28px 0; font-family: "Obel Mono 404", monospace; font-size: 50vw; font-weight: 400; line-height: 1; white-space: nowrap; }
+.nf-code { position: relative; pointer-events: none; margin: 28px 0; font-family: "Obel Mono 404", monospace; font-size: 50vw; font-weight: 400; line-height: 1; white-space: nowrap; }
 .nf-code span { display: block; width: fit-content; line-height: 1; }
 .nf-more { display: flex; justify-content: flex-end; }
-.nf-link { padding: 12px 0; margin: -12px 0; transition: filter .35s ease; }
+.nf-link { padding: 14px 0; margin: -14px 0; transition: filter .35s ease; }
 @media (hover: hover) and (pointer: fine) {
   .nf-link:hover { filter: opacity(.5); }
   .nf-link:active { filter: opacity(0); }
