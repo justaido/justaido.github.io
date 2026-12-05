@@ -13,8 +13,8 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://justaido.github.io"
-PAGES = ["", "sean-omen/", "zhannat/", "video-lectures/", "kersheyev/",
-         "sura-da-bil/", "alen/", "payghambarym/", "about/", "vault/"]
+PAGES = ["", "halal-lifestyle/", "zhannat-seni-sagyndy/", "videouroki/", "allanyn-korkem-esimderinin-qazynalary/",
+         "sura-da-bil/", "trust-no-one/", "paygambarym-zhuregimde/", "about/", "vault/"]
 IN_SITEMAP = [p for p in PAGES if p != "vault/"]
 CYRILLIC = re.compile("[Ѐ-ӿ]")
 LANGS = {code: json.loads((ROOT / f"i18n/{code}.json").read_text(encoding="utf-8")) for code in ("kk", "en")}
