@@ -113,8 +113,8 @@ function renderChrome() {
 }
 
 /* ---------- contact panel ----------
-   layer -1 red backdrop · layer 0 page · layer +1 menu.
-   Open: red fades in while the page shrinks (as a picture, no reflow); the menu
+   layer -1 dark backdrop · layer 0 page · layer +1 menu.
+   Open: the backdrop fades in while the page shrinks (as a picture, no reflow); the menu
    rises over it full-bleed and shrinks with the page to reveal the frame; then
    its contents drift in one after another. Close: the same timeline in reverse. */
 function initPanel() {

@@ -25,7 +25,7 @@
   --ink: #1d1d1f;     /* Apple near-black */
   --paper: #f5f5f7;   /* Apple near-white */
   --accent: #e30613;           /* Swiss red — the one accent colour */
-  --panel-backdrop: var(--accent);
+  --panel-backdrop: #171717;
   --ease-out: cubic-bezier(.16, 1, .3, 1);
   /* footer / menu credit line — one shared style */
   --credit-size: 12px;
@@ -318,7 +318,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .footer-links { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 12px clamp(30px, 5.7vw, 82px); }
 
 /* ---------- contact / menu panel ----------
-   layer -1: red backdrop · layer 0: page · layer +1: menu card */
+   layer -1: dark backdrop · layer 0: page · layer +1: menu card */
 .panel-backdrop { position: fixed; inset: 0; z-index: -1; background: var(--panel-backdrop); opacity: 0; pointer-events: none; }
 .site-panel { visibility: hidden; }
 .site-panel.is-open { visibility: visible; }
