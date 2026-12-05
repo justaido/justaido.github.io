@@ -10,3 +10,9 @@ HTML, CSS, JavaScript. Хостинг: GitHub Pages.
 - `assets/css/site.css`: стили
 - `assets/js/site.js`: шапка, меню, подвал, анимации
 - `assets/img/`: фото и видео
+
+## Языки
+Русский: `/`, английский: `/en/`. Русские страницы — источник; `en/` не редактируется вручную.
+- тексты: `i18n/en.json`
+- после любой правки страницы: `python3 tools/i18n.py` (собирает `en/` и `sitemap.xml`)
+- тексты шапки и меню: `UI` в `assets/js/site.js`

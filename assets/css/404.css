@@ -14,7 +14,7 @@ body.page-404 { background: #171717; }
 .nf-center { position: absolute; left: var(--pad); right: var(--pad); top: 50%; transform: translateY(-50%); }
 .nf-k { font-size: 12px; line-height: 12px; font-weight: 400; letter-spacing: 1px; text-transform: uppercase; opacity: .55; }
 .nf-title { margin-top: 36px; font-size: clamp(40px, 7.4vw, 118px); line-height: 1; letter-spacing: -.03em; }
-.nf-title span, .nf-title a { display: block; width: fit-content; }
+.nf-title > span, .nf-title > a { display: block; width: fit-content; }
 .nf-title a { text-decoration: underline; text-decoration-thickness: .045em; text-underline-offset: .12em; }
 .nf-title a { transition: filter .35s ease; }
 @media (hover: none), (pointer: coarse) { .nf-title a:active { color: #fff; } }

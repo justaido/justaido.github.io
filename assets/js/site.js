@@ -5,6 +5,14 @@
    Motion: GSAP (core) + Lenis, both from assets/js/vendor, loaded before this file.
    ========================================================================== */
 
+/* language: Russian at the root, English under /en/ (also decides the shared 404) */
+const LANG = /^\/en(\/|$)/.test(location.pathname) ? "en" : "ru";
+const BASE = LANG === "en" ? "/en" : "";
+const UI = {
+  ru: { nav: ["Работы", "Архив", "Обо мне"], contacts: "Контакты", frame: "Кадр", statement: "Воплощай в делах ту красоту, которую любишь." },
+  en: { nav: ["Work", "Vault", "About"], contacts: "Contacts", frame: "Frame", statement: "Let the beauty we love be what we do." },
+}[LANG];
+
 const SITE = {
   name: "Amantayev",
   fullName: "Aidos Amantayev",
@@ -21,11 +29,11 @@ const SITE = {
   city: "Almaty, ALA, KZ",
   timeZone: "Asia/Almaty",
   offHours: [23, 6],   // red dot daily from 23:00 to 06:00 (Almaty), green otherwise
-  statement: "Воплощай в делах ту красоту, которую любишь.",
+  statement: UI.statement,
   nav: [
-    { label: "Работы", href: "/" },
-    { label: "Архив", href: "/vault/" },
-    { label: "Обо мне", href: "/about/" },
+    { label: UI.nav[0], href: `${BASE}/` },
+    { label: UI.nav[1], href: `${BASE}/vault/` },
+    { label: UI.nav[2], href: `${BASE}/about/` },
   ],
 };
 
@@ -50,6 +58,25 @@ function linkFor(l, cls, extra = "") {
   return roll(l.label, { href: l.href, cls, attrs: extra });
 }
 
+/* RU / EN: the same page in the other language, never an automatic redirect */
+function languageSwitch(attrs = "") {
+  const path = location.pathname.replace(/^\/en(?=\/|$)/, "") || "/";
+  return `<div class="lang-switch" ${attrs}>${["ru", "en"].map(code =>
+    roll(code.toUpperCase(), {
+      href: (code === "en" ? "/en" : "") + path,
+      attrs: `lang="${code}" hreflang="${code}"` + (code === LANG ? ' aria-current="true"' : ""),
+    })).join("")}</div>`;
+}
+
+/* the single 404.html carries its English strings in data-en */
+function localise404() {
+  if (LANG !== "en" || !document.body.classList.contains("page-404")) return;
+  document.documentElement.lang = "en";
+  document.title = "Page not found · Aidos Amantayev";
+  $$("[data-en]").forEach(el => { el.textContent = el.dataset.en; });
+  $$(".nf-main a").forEach(a => a.setAttribute("href", BASE + a.getAttribute("href")));
+}
+
 /* ---------- chrome: header / footer / panel ---------- */
 function renderChrome() {
   const here = location.pathname.replace(/index\.html$/, "");
@@ -58,10 +85,11 @@ function renderChrome() {
     header.className = "site-header";
     header.innerHTML = `
       <div class="header-inner">
-        <a class="header-logo-link" href="/" aria-label="Home"><img class="header-logo" src="${LOGO_SRC}?v=2612030230" alt="${SITE.name} logo"></a>
+        <a class="header-logo-link" href="${BASE}/" aria-label="Home"><img class="header-logo" src="${LOGO_SRC}?v=2612030230" alt="${SITE.name} logo"></a>
         <nav class="header-nav">
           ${SITE.nav.map(n => roll(n.label, { href: n.href, attrs: here === n.href ? 'aria-current="page"' : "" })).join("")}
-          ${roll("Контакты", { href: "#contact", attrs: 'data-panel="open" aria-haspopup="dialog"' })}
+          ${roll(UI.contacts, { href: "#contact", attrs: 'data-panel="open" aria-haspopup="dialog"' })}
+          ${languageSwitch()}
         </nav>
         <button class="menu-toggle roll" data-panel="open" aria-haspopup="dialog" aria-expanded="false"><span class="roll-clip"><span class="roll-text">Menu</span><span class="roll-text roll-clone" aria-hidden="true">Menu</span></span></button>
       </div>`;
@@ -78,7 +106,7 @@ function renderChrome() {
         ${kind === "links"
           ? `<div class="footer-links">${SITE.links.map(l => linkFor(l)).join("")}</div>`
           : `<div class="footer-brand">
-               <a href="/" aria-label="Home"><img class="footer-logo" src="${LOGO_SRC}?v=2612030230" alt="${SITE.name} logo" loading="lazy"></a>
+               <a href="${BASE}/" aria-label="Home"><img class="footer-logo" src="${LOGO_SRC}?v=2612030230" alt="${SITE.name} logo" loading="lazy"></a>
                <div class="credit">${SITE.copyright}</div>
              </div>`}
       </div>`;
@@ -98,6 +126,7 @@ function renderChrome() {
     <div class="panel-card">
       <div class="panel-top" ${it}><span class="panel-label">${SITE.fullName}</span><button class="roll" data-panel="close"><span class="roll-clip"><span class="roll-text">Close</span><span class="roll-text roll-clone" aria-hidden="true">Close</span></span></button></div>
       <div class="panel-pages">${SITE.nav.map(n => `<a class="panel-page" href="${n.href}" ${it}>${n.label}</a>`).join("")}</div>
+      ${languageSwitch(it)}
       <p class="panel-statement" ${it}>${SITE.statement}</p>
       <div class="panel-divider"></div>
       <div class="panel-links">${SITE.links.map(l => linkFor(l, "small-link", it)).join("")}</div>
@@ -501,7 +530,7 @@ function initSliders() {
     const dots = slides.map((_, i) => {
       const b = document.createElement("button");
       b.type = "button";
-      b.setAttribute("aria-label", `Кадр ${i + 1}`);
+      b.setAttribute("aria-label", `${UI.frame} ${i + 1}`);
       b.append(document.createElement("i"));
       b.addEventListener("click", () => go(i + 1));
       nav.append(b);
@@ -566,6 +595,7 @@ function initSliders() {
 }
 
 /* ---------- boot ---------- */
+localise404();
 renderChrome();
 initProtected();
 initPanel();
