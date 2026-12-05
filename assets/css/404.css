@@ -49,3 +49,5 @@ body.page-404 { background: #171717; }
   87.5% { transform: translate(-83px, -109px); }
 }
 @media (prefers-reduced-motion: reduce) { .page-404 .page-shell::after { animation: none; } }
+/* phones: the logo sits under the copyright */
+@media (max-width: 767px) { .page-404 .footer-brand { flex-direction: column-reverse; } }
