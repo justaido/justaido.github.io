@@ -21,7 +21,7 @@ const SITE = {
   city: "Almaty, ALA, KZ",
   timeZone: "Asia/Almaty",
   offHours: [23, 6],   // red dot daily from 23:00 to 06:00 (Almaty), green otherwise
-  statement: "Не всё нужно придумывать. Кое-что нужно заметить.",
+  statement: "Воплощай в делах ту красоту, которую любишь.",
   nav: [
     { label: "Работы", href: "/" },
     { label: "Архив", href: "/vault/" },
