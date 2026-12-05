@@ -91,7 +91,6 @@ function renderChrome() {
         <nav class="header-nav">
           ${SITE.nav.map(n => roll(n.label, { href: n.href, attrs: here === n.href ? 'aria-current="page"' : "" })).join("")}
           ${roll(T.contacts, { href: "#contact", attrs: 'data-panel="open" aria-haspopup="dialog"' })}
-          ${languageSwitch()}
         </nav>
         <button class="menu-toggle roll" data-panel="open" aria-haspopup="dialog" aria-expanded="false"><span class="roll-clip"><span class="roll-text">Menu</span><span class="roll-text roll-clone" aria-hidden="true">Menu</span></span></button>
       </div>`;
@@ -126,16 +125,18 @@ function renderChrome() {
     <div class="panel-catch" data-panel="close"></div>
     <button class="panel-x" data-panel="close" aria-label="Close"></button>
     <div class="panel-card">
-      <div class="panel-top" ${it}><span class="panel-label">${SITE.fullName}</span>${languageSwitch()}<button class="roll" data-panel="close"><span class="roll-clip"><span class="roll-text">Close</span><span class="roll-text roll-clone" aria-hidden="true">Close</span></span></button></div>
+      <div class="panel-top" ${it}>${roll(SITE.fullName, { href: `${BASE}/`, cls: "panel-label" })}${languageSwitch()}<button class="roll" data-panel="close"><span class="roll-clip"><span class="roll-text">Close</span><span class="roll-text roll-clone" aria-hidden="true">Close</span></span></button></div>
       <div class="panel-pages">${SITE.nav.map(n => `<a class="panel-page" href="${n.href}" ${it}>${n.label}</a>`).join("")}</div>
       <p class="panel-statement" ${it}>${SITE.statement}</p>
-      <div class="panel-links">${SITE.links.map(l => linkFor(l, "small-link", it)).join("")}</div>
-      <div class="panel-place">
-        <div class="panel-time" ${it}><span>${SITE.city}</span><span class="panel-light is-on"></span><span data-clock></span></div>
-      </div>
-      <div class="panel-brand">
-        <div class="credit" ${it}>${SITE.copyright}</div>
-        <img class="footer-logo" src="${LOGO_SRC}?v=2612030230" alt="" ${it}>
+      <div class="panel-bottom">
+        <div class="panel-links">${SITE.links.map(l => linkFor(l, "small-link", it)).join("")}</div>
+        <div class="panel-place">
+          <div class="panel-time" ${it}><span>${SITE.city}</span><span class="panel-light is-on"></span><span data-clock></span></div>
+        </div>
+        <div class="panel-brand">
+          <div class="credit" ${it}>${SITE.copyright}</div>
+          <img class="footer-logo" src="${LOGO_SRC}?v=2612030230" alt="" ${it}>
+        </div>
       </div>
     </div>`;
   document.body.appendChild(panel);
@@ -152,7 +153,7 @@ function initPanel() {
   const bd = $(".panel-backdrop", root);
   const card = $(".panel-card", root);
   const items = $$("[data-panel-item]", root);
-  let open = false, tl = null;
+  let open = false, tl = null, afterClose = null;
 
   const lock = on => {
     if (window.__lenis) on ? window.__lenis.stop() : window.__lenis.start();
@@ -170,6 +171,9 @@ function initPanel() {
     bd.style.opacity = "";
     const g = G();
     if (g) g.set([shell, bd, card, ...items], { clearProps: "transform,opacity,transformOrigin" });
+    const next = afterClose;
+    afterClose = null;
+    if (next) next();
   }
 
   function openPanel() {
@@ -217,6 +221,16 @@ function initPanel() {
     if (!t) return;
     e.preventDefault();
     t.dataset.panel === "open" ? openPanel() : closePanel();
+  });
+  // the name closes the menu first, then goes to the main page
+  $(".panel-label", root).addEventListener("click", e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    const home = e.currentTarget;
+    afterClose = home.pathname === location.pathname
+      ? () => (window.__lenis ? window.__lenis.scrollTo(0) : scrollTo({ top: 0, behavior: "smooth" }))
+      : () => location.assign(home.href);
+    closePanel();
   });
   document.addEventListener("keydown", e => { if (e.key === "Escape") closePanel(); });
   if (location.hash === "#contact") openPanel();

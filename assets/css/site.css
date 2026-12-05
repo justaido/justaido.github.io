@@ -124,10 +124,9 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .header-nav { display: flex; align-items: center; column-gap: 20px; }
 .menu-toggle { display: none; cursor: pointer; background: none; border: 0; padding: 10px 0; margin: -10px 0; color: inherit; font: inherit; font-size: 12px; line-height: 12px; }
 
-/* language switcher: header on desktop, inside the menu everywhere */
+/* language switcher: in the menu, beside Close */
 .lang-switch { display: flex; column-gap: 12px; font-size: 12px; line-height: 16px; }
 .lang-switch a:not([aria-current]) { opacity: .4; }
-.header-nav .lang-switch { margin-left: 20px; }
 .panel-top .lang-switch { margin: 0 24px 0 auto; line-height: 12px; }
 /* English pages: the Kazakh original under a translated name */
 .orig { display: block; font-size: max(11px, .7em); line-height: 1.35; font-weight: 300; opacity: .6; }
@@ -384,13 +383,21 @@ a, button { -webkit-tap-highlight-color: transparent; }
 
 .panel-top { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; font-size: 12px; line-height: 12px; }
 .panel-top button { background: none; border: 0; padding: 10px 0; margin: -10px 0; font: inherit; color: inherit; cursor: pointer; }
+.panel-label { padding: 10px 0; margin: -10px 0; }
 .panel-pages { grid-column: 1 / -1; display: none; flex-direction: column; align-items: stretch; row-gap: 0; margin-top: 48px; font-size: 12px; line-height: 12px; }
 .panel-page { display: block; width: 100%; padding: 12px 0; }  /* whole row is tappable */
 .panel-statement { grid-column: 1 / span 4; margin-top: 120px; font-size: 16px; line-height: 20px; }
-.panel-links { grid-column: 1 / span 4; display: flex; flex-direction: column; align-items: flex-start; row-gap: 14px; margin-top: 60px; padding-top: 25px; }
-.panel-place { grid-column: 5 / span 4; display: flex; flex-direction: column; align-items: flex-start; row-gap: 14px; margin-top: 60px; padding-top: 25px; }
-.panel-brand { grid-column: 9 / span 4; display: flex; flex-direction: column; align-items: flex-end; row-gap: 15px; margin-top: 60px; padding-top: 25px; }
-.panel-brand .credit { text-align: right; }
+/* desktop bottom row, one line each: contacts · city and time (5th column) · credit, with the logo under it */
+.panel-bottom { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: start; margin-top: 60px; padding-top: 25px; }
+.panel-links { grid-area: 1 / 1 / auto / span 4; display: flex; column-gap: 20px; }
+.panel-place { grid-area: 1 / 5 / auto / span 4; display: flex; flex-direction: column; align-items: flex-start; }
+.panel-brand { grid-area: 1 / 7 / auto / -1; justify-self: end; display: flex; flex-direction: column; align-items: flex-end; row-gap: 15px; }
+.panel-brand .credit { text-align: right; white-space: nowrap; }
+/* tablets: no room for all three, the credit drops to its own line */
+@media (min-width: 768px) and (max-width: 991px) {
+  .panel-place { grid-column: 7 / -1; justify-self: end; }
+  .panel-brand { grid-area: 2 / 1 / auto / -1; margin-top: 20px; }
+}
 .panel-time { display: flex; align-items: center; column-gap: 8px; font-size: 12px; line-height: 12px; }
 .panel-light { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--ink); flex-shrink: 0; }
 .panel-light.is-on { background: #00ff01; border-color: #00ff01; }
@@ -498,10 +505,11 @@ html:not(.js) .media-fade { animation: show-failsafe 0s 4s forwards; }
   .panel-x { display: none; }
   .panel-pages { display: flex; }
   .panel-statement { max-width: 420px; margin-top: 60px; }
-  .panel-links { margin-top: 40px; }
+  .panel-bottom { display: contents; }
+  .panel-links { flex-direction: column; align-items: flex-start; row-gap: 14px; margin-top: 40px; padding-top: 25px; }
   /* city + time sit right above the credit, under a hairline in the frame colour */
   .panel-place { position: relative; margin-top: auto; padding-top: 24px; }
   .panel-place::before { background: var(--panel-backdrop); }
-  .panel-brand { align-items: flex-start; margin-top: 0; padding-top: 24px; }
+  .panel-brand { align-items: flex-start; justify-self: auto; padding-top: 24px; }
   .panel-brand .credit { text-align: left; }
 }
