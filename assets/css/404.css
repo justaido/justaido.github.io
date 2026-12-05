@@ -2,6 +2,7 @@
 body.page-404 { background: #171717; }
 .page-404 .page-shell { --paper: #171717; --ink: #f5f5f7; color: var(--ink); display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; overflow: hidden; isolation: isolate; }
 .page-404 .preloader { --paper: #171717; --ink: #f5f5f7; }
+.page-404 .preloader-logo path { fill: #f5f5f7; }  /* the svg has its own dark fill */
 .page-404 .site-header.is-scrolled { background: rgba(23, 23, 23, .72); }
 .page-404 .page-shell .header-logo, .page-404 .page-shell .footer-logo { filter: brightness(0) invert(1); }
 
