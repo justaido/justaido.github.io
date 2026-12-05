@@ -6,48 +6,37 @@ body.page-404 { background: #171717; }
 .page-404 .site-header.is-scrolled { background: rgba(23, 23, 23, .72); }
 .page-404 .page-shell .header-logo, .page-404 .page-shell .footer-logo { filter: brightness(0) invert(1); }
 
-/* even texture over the whole page: grain, under the text */
-.page-404 .page-shell::after { content: ""; position: absolute; inset: -180px; animation: nf-noise .6s steps(1) infinite; z-index: -1; pointer-events: none; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='.13'/></svg>"); }
+/* live grain over everything on the page, the text and its glitch included */
+.page-404 .page-shell::after { content: ""; position: absolute; inset: -180px; z-index: 200; pointer-events: none; background-image: var(--grain); animation: grain .6s steps(1) infinite; }
+.nf-glitch { position: absolute; top: 0; max-width: none; pointer-events: none; }
+.nf-code.has-glitch { color: transparent; }
 .page-404 .site-footer { background: transparent; }
-.nf-main { position: relative; flex: 1; display: flex; flex-direction: column; padding: 80px var(--pad) 0; }
+.nf-main { position: relative; flex: 1; display: flex; flex-direction: column; padding: 0 var(--pad) 21px; justify-content: center; }
 /* the text sits halfway between the header and the bottom line */
-.nf-center { position: absolute; left: var(--pad); right: var(--pad); top: 50%; transform: translateY(-50%); }
-.nf-k { font-size: 12px; line-height: 12px; font-weight: 400; letter-spacing: 1px; text-transform: uppercase; opacity: .55; }
-.nf-title { margin-top: 36px; font-size: clamp(40px, 7.4vw, 118px); line-height: 1; letter-spacing: -.03em; }
-.nf-title > span, .nf-title > a { display: block; width: fit-content; }
-/* "back to work": the same size and caps as the 404 label */
-.nf-title a { margin-top: 28px; padding: 12px 0; margin-bottom: -12px; font-size: 12px; line-height: 12px; font-weight: 400; letter-spacing: 1px; text-transform: uppercase; text-decoration: underline; text-underline-offset: 4px; transition: filter .35s ease; }
-:lang(kk) .nf-br { display: none; }  /* the Kazakh sentence stays on one line */
-:lang(kk) .nf-title > span { white-space: nowrap; }
-@media (hover: none), (pointer: coarse) { .nf-title a:active { color: #fff; } }
+.nf-center { width: 100%; }
+@font-face { font-family: "Obel Mono 404"; src: url("/assets/fonts/ObelMono-404.woff2") format("woff2"); font-display: block; }
+/* label on the left, 404 across the full width, link on the right */
+.nf-k, .nf-link { font-size: 16px; line-height: 20px; font-weight: 400; }
+.nf-k { opacity: .75; width: fit-content; }
+.nf-code { position: relative; margin: 28px 0; font-family: "Obel Mono 404", monospace; font-size: 50vw; font-weight: 400; line-height: 1; white-space: nowrap; }
+.nf-code span { display: block; width: fit-content; line-height: 1; }
+.nf-more { display: flex; justify-content: flex-end; }
+.nf-link { padding: 12px 0; margin: -12px 0; transition: filter .35s ease; }
 @media (hover: hover) and (pointer: fine) {
-  .nf-title a:hover { filter: opacity(.5); }
-  .nf-title a:active { filter: opacity(0); }
+  .nf-link:hover { filter: opacity(.5); }
+  .nf-link:active { filter: opacity(0); }
 }
-.nf-rule { position: relative; margin-top: auto; height: 1px; }
+.nf-rule { position: absolute; left: var(--pad); right: var(--pad); bottom: 0; height: 1px; }
 /* same hairline as the rest of the site, almost white on the dark page */
 .nf-rule::after { content: ""; position: absolute; inset: 0; background: var(--ink); transform: scaleY(.5); transform-origin: bottom; }
 .page-404 .footer-divider { display: none; }
 .page-404 .footer-row { padding-top: 40px; padding-bottom: calc(30px + env(safe-area-inset-bottom)); }
 
 /* the line is for phones and tablets */
-@media (min-width: 992px) { .nf-rule { display: none; } }
-@media (max-width: 767px) {
-  .nf-main { padding-top: 70px; }
-  .nf-title { font-size: min(11.2vw, 64px); margin-top: 30px; }
+@media (min-width: 992px) {
+  .nf-rule { display: none; }
+  .nf-main { padding: 19px var(--pad) 0; }
+  .nf-code { margin: 16px 0; }
 }
-
-/* live grain: the tile jumps to a new spot about 13 times a second */
-@keyframes nf-noise {
-  0% { transform: translate(0, 0); }
-  12.5% { transform: translate(-67px, 41px); }
-  25% { transform: translate(53px, -89px); }
-  37.5% { transform: translate(-113px, -37px); }
-  50% { transform: translate(97px, 73px); }
-  62.5% { transform: translate(-29px, 127px); }
-  75% { transform: translate(131px, -17px); }
-  87.5% { transform: translate(-83px, -109px); }
-}
-@media (prefers-reduced-motion: reduce) { .page-404 .page-shell::after { animation: none; } }
 /* phones: the logo sits under the copyright */
 @media (max-width: 767px) { .page-404 .footer-brand { flex-direction: column-reverse; } }
