@@ -384,10 +384,9 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .panel-pages { grid-column: 1 / -1; display: none; flex-direction: column; align-items: stretch; row-gap: 0; margin-top: 48px; font-size: 12px; line-height: 12px; }
 .panel-page { display: block; width: 100%; padding: 12px 0; }  /* whole row is tappable */
 .panel-statement { grid-column: 1 / span 4; margin-top: 120px; font-size: 16px; line-height: 20px; }
-.panel-divider { grid-column: 1 / -1; height: 1px; background: var(--ink); margin-top: 60px; }
-.panel-links { grid-column: 1 / span 4; display: flex; flex-direction: column; align-items: flex-start; row-gap: 14px; padding-top: 25px; }
-.panel-place { grid-column: 5 / span 4; display: flex; flex-direction: column; align-items: flex-start; row-gap: 14px; padding-top: 25px; }
-.panel-brand { grid-column: 9 / span 4; display: flex; flex-direction: column; align-items: flex-end; row-gap: 15px; padding-top: 25px; }
+.panel-links { grid-column: 1 / span 4; display: flex; flex-direction: column; align-items: flex-start; row-gap: 14px; margin-top: 60px; padding-top: 25px; }
+.panel-place { grid-column: 5 / span 4; display: flex; flex-direction: column; align-items: flex-start; row-gap: 14px; margin-top: 60px; padding-top: 25px; }
+.panel-brand { grid-column: 9 / span 4; display: flex; flex-direction: column; align-items: flex-end; row-gap: 15px; margin-top: 60px; padding-top: 25px; }
 .panel-brand .credit { text-align: right; }
 .panel-time { display: flex; align-items: center; column-gap: 8px; font-size: 12px; line-height: 12px; }
 .panel-light { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--ink); flex-shrink: 0; }
@@ -496,8 +495,8 @@ html:not(.js) .media-fade { animation: show-failsafe 0s 4s forwards; }
   .panel-x { display: none; }
   .panel-pages { display: flex; }
   .panel-statement { max-width: 420px; margin-top: 60px; }
-  .panel-divider { margin-top: 40px; }
+  .panel-links { margin-top: 40px; }
   .panel-place { margin-top: auto; padding-top: 40px; }  /* city + time sit right above the credit */
-  .panel-brand { align-items: flex-start; padding-top: 24px; }
+  .panel-brand { align-items: flex-start; margin-top: 0; padding-top: 24px; }
   .panel-brand .credit { text-align: left; }
 }

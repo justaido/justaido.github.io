@@ -129,7 +129,6 @@ function renderChrome() {
       <div class="panel-top" ${it}><span class="panel-label">${SITE.fullName}</span>${languageSwitch()}<button class="roll" data-panel="close"><span class="roll-clip"><span class="roll-text">Close</span><span class="roll-text roll-clone" aria-hidden="true">Close</span></span></button></div>
       <div class="panel-pages">${SITE.nav.map(n => `<a class="panel-page" href="${n.href}" ${it}>${n.label}</a>`).join("")}</div>
       <p class="panel-statement" ${it}>${SITE.statement}</p>
-      <div class="panel-divider"></div>
       <div class="panel-links">${SITE.links.map(l => linkFor(l, "small-link", it)).join("")}</div>
       <div class="panel-place">
         <div class="panel-time" ${it}><span>${SITE.city}</span><span class="panel-light is-on"></span><span data-clock></span></div>
@@ -152,7 +151,6 @@ function initPanel() {
   const root = $(".site-panel");
   const bd = $(".panel-backdrop", root);
   const card = $(".panel-card", root);
-  const line = $(".panel-divider", root);
   const items = $$("[data-panel-item]", root);
   let open = false, tl = null;
 
@@ -171,7 +169,7 @@ function initPanel() {
     shell.style.clipPath = "";
     bd.style.opacity = "";
     const g = G();
-    if (g) g.set([shell, bd, card, line, ...items], { clearProps: "transform,opacity,transformOrigin" });
+    if (g) g.set([shell, bd, card, ...items], { clearProps: "transform,opacity,transformOrigin" });
   }
 
   function openPanel() {
@@ -190,14 +188,12 @@ function initPanel() {
     g.set(shell, { transformOrigin: `50% ${scrollY + innerHeight / 2}px` });
     g.set(bd, { opacity: 0 });
     g.set(card, { y: innerHeight, scale: 1, transformOrigin: "50% 50%" });
-    g.set(line, { scaleX: 0, transformOrigin: "0% 50%" });
     g.set(shown(), { y: 16, opacity: 0 });
     tl = g.timeline()
       .to(bd, { opacity: 1, duration: 1, ease: "power2.inOut" }, 0)
       .to(shell, { scale: s, opacity: .55, duration: 1, ease: "power3.inOut" }, 0)
       .to(card, { y: 0, duration: 1, ease: "power4.out" }, .05)
       .to(card, mob ? { scale: s, duration: 1, ease: "power3.inOut" } : {}, 0)
-      .to(line, { scaleX: 1, duration: 1, ease: "power3.out" }, .5)
       .to(shown(), { y: 0, opacity: 1, duration: .9, ease: "power3.out", stagger: .045 }, .45);
     const c = $(".panel-top [data-panel=close]", root);
     c && c.focus({ preventScroll: true });
