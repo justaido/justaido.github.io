@@ -19,12 +19,11 @@ const SITE = {
   name: "Amantayev",
   fullName: "Aidos Amantayev",
   copyright: "© Crafted by Claude · Directed by Aidos Amantayev · All rights reserved.",
-  // Email / phone are never written in plain text: `enc` is the value
+  // The email is never written in plain text: `enc` is the value
   // reversed and base64-encoded, decoded only when a person clicks.
   // Encode in the browser console:  btoa([..."you@site.com"].reverse().join(""))
   links: [
     { label: "Email", protect: "mailto", enc: "bW9jLmxpYW1nQG9kaWF2ZXlhdG5hbWE=" },
-    { label: "WhatsApp", protect: "wa", enc: "OTkwMDA2NjYwNzc=" },
     { label: "Instagram", href: "https://instagram.com/justaido" },
     { label: "Telegram", href: "https://t.me/justaido" },
   ],
@@ -268,10 +267,7 @@ function initProtected() {
     if (!a) return;
     e.preventDefault();
     e.stopPropagation();
-    const value = decode(a.dataset.enc);
-    const kind = a.dataset.protect;
-    if (kind === "wa") window.open(`https://wa.me/${value}`, "_blank", "noopener");
-    else location.href = `mailto:${value}`;
+    location.href = `mailto:${decode(a.dataset.enc)}`;
   }, true);
 }
 
