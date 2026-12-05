@@ -329,6 +329,10 @@ a, button { -webkit-tap-highlight-color: transparent; }
 }
 @media (prefers-reduced-motion: reduce) { .about-photo-shot::after, .page-404 .page-shell::after { animation: none !important; } }
 
+/* project description */
+.proj-text { margin: 30px 0; font-size: 16px; line-height: 20px; }
+.proj-text p + p { margin-top: 16px; }
+
 /* ---------- footer ---------- */
 .site-footer { background: var(--paper); padding: 0 var(--pad); }
 .footer-divider { position: relative; height: 1px; transform-origin: 0 50%; }

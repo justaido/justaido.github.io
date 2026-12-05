@@ -13,7 +13,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://justaido.github.io"
-PAGES = ["", "halal-lifestyle/", "zhannat-seni-sagyndy/", "videouroki/", "allanyn-korkem-esimderinin-qazynalary/",
+PAGES = ["", "halal-lifestyle/", "zhannat-seni-sagyndy/", "tsikly-lektsiy/", "allanyn-korkem-esimderinin-qazynalary/",
          "sura-da-bil/", "trust-no-one/", "paygambarym-zhuregimde/", "about/", "vault/"]
 IN_SITEMAP = [p for p in PAGES if p != "vault/"]
 CYRILLIC = re.compile("[Ѐ-ӿ]")
