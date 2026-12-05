@@ -496,7 +496,9 @@ html:not(.js) .media-fade { animation: show-failsafe 0s 4s forwards; }
   .panel-pages { display: flex; }
   .panel-statement { max-width: 420px; margin-top: 60px; }
   .panel-links { margin-top: 40px; }
-  .panel-place { margin-top: auto; padding-top: 40px; }  /* city + time sit right above the credit */
+  /* city + time sit right above the credit, under a hairline in the frame colour */
+  .panel-place { position: relative; margin-top: auto; padding-top: 24px; }
+  .panel-place::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: var(--panel-backdrop); transform: scaleY(.5); transform-origin: top; }
   .panel-brand { align-items: flex-start; margin-top: 0; padding-top: 24px; }
   .panel-brand .credit { text-align: left; }
 }
