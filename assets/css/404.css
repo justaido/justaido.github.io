@@ -8,16 +8,20 @@ body.page-404 { background: #171717; }
 /* even texture over the whole page: grain, under the text */
 .page-404 .page-shell::after { content: ""; position: absolute; inset: -180px; animation: nf-noise .6s steps(1) infinite; z-index: -1; pointer-events: none; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='.13'/></svg>"); }
 .page-404 .site-footer { background: transparent; }
-.nf-main { flex: 1; display: flex; flex-direction: column; padding: 80px var(--pad) 0; }
-/* the text sits in the exact vertical middle of the screen */
+.nf-main { position: relative; flex: 1; display: flex; flex-direction: column; padding: 80px var(--pad) 0; }
+/* the text sits halfway between the header and the line under the links */
 .nf-center { position: absolute; left: var(--pad); right: var(--pad); top: 50%; transform: translateY(-50%); }
 .nf-k { font-size: 12px; line-height: 12px; font-weight: 400; letter-spacing: 1px; text-transform: uppercase; opacity: .55; }
 .nf-title { margin-top: 36px; font-size: clamp(40px, 7.4vw, 118px); line-height: 1; letter-spacing: -.03em; }
 .nf-title span, .nf-title a { display: block; width: fit-content; }
 .nf-title a { text-decoration: underline; text-decoration-thickness: .045em; text-underline-offset: .12em; }
-.nf-title a:active { color: var(--accent); }
-@media (hover: hover) and (pointer: fine) { .nf-title a:hover { color: var(--accent); } }
-.nf-nav { margin-top: auto; display: flex; flex-wrap: wrap; gap: 12px 60px; border-top: 1px solid rgba(245, 245, 247, .18); padding: 36px 0 6px; }
+.nf-title a { transition: filter .35s ease; }
+@media (hover: none), (pointer: coarse) { .nf-title a:active { color: #fff; } }
+@media (hover: hover) and (pointer: fine) {
+  .nf-title a:hover { filter: opacity(.5); }
+  .nf-title a:active { filter: opacity(0); }
+}
+.nf-nav { margin-top: auto; display: flex; flex-wrap: wrap; gap: 12px 60px; border-bottom: 1px solid rgba(245, 245, 247, .18); padding: 36px 0 28px; }
 .nf-nav a { font-size: 12px; line-height: 12px; padding: 12px 0; margin: -12px 0; }  /* same as .panel-page in the menu */
 .page-404 .footer-divider { display: none; }
 .page-404 .footer-row { padding-top: 40px; padding-bottom: calc(30px + env(safe-area-inset-bottom)); }

@@ -82,13 +82,14 @@ p { margin: 0; }
 @media (hover: hover) and (pointer: fine) {
   .roll:hover .roll-text,
   .roll:focus-visible .roll-text { transform: translateY(-100%); }
-  .roll-clone { color: var(--accent); }   /* the line that rolls in on hover */
-  .panel-page:hover { color: var(--accent); }
+  .roll:hover, .panel-page:hover { filter: opacity(.5); }
+  .roll:active, .panel-page:active { filter: opacity(0); transition-duration: .08s; }
 }
-/* touch: a soft dim on press instead of the roll */
+/* hover: half transparent; press: gone (mouse) or white (touch).
+   filter, not opacity: GSAP writes inline opacity on the menu items. */
 a, button { -webkit-tap-highlight-color: transparent; }
-.roll, .panel-page { transition: color .35s ease; }
-.roll:active, .panel-page:active { color: var(--accent); transition-duration: .08s; }
+.roll, .panel-page { transition: color .35s ease, filter .35s ease; }
+@media (hover: none), (pointer: coarse) { .roll:active, .panel-page:active { color: #fff; transition-duration: .08s; } }
 
 .small-link {
   font-size: 12px;
@@ -293,11 +294,14 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .exp-cell-role { grid-column: 1 / span 4; }
 .exp-cell-studio { grid-column: 5 / span 4; }
 .exp-cell-years { grid-column: 9 / span 4; text-align: right; font-size: 12px; line-height: 20px; font-weight: 300; }
-.exp-open > div { transition: color .35s ease; }
+.exp-open > div { transition: color .35s ease, filter .35s ease; }
 .exp-open .exp-cell-years { display: flex; align-items: center; justify-content: flex-end; column-gap: 7px; }
 .exp-open .panel-light { width: 6px; height: 6px; }
-.exp-open:active > div { color: var(--accent); }
-@media (hover: hover) and (pointer: fine) { .exp-open:hover > div { color: var(--accent); } }
+@media (hover: none), (pointer: coarse) { .exp-open:active > div { color: #fff; } }
+@media (hover: hover) and (pointer: fine) {
+  .exp-open:hover > div { filter: opacity(.5); }
+  .exp-open:active > div { filter: opacity(0); }
+}
 .about-photo-frame img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
 .placeholder-note { color: #8a8a8a; }
 
