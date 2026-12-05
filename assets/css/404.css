@@ -26,13 +26,11 @@ body.page-404 { background: #171717; }
 .page-404 .footer-divider { display: none; }
 .page-404 .footer-row { padding-top: 40px; padding-bottom: calc(30px + env(safe-area-inset-bottom)); }
 
-.nf-br { display: none; }
 /* the header already shows these links on desktop */
 @media (min-width: 992px) { .nf-nav { display: none; } }
 @media (max-width: 767px) {
   .nf-main { padding-top: 70px; }
   .nf-title { font-size: min(11.2vw, 64px); margin-top: 30px; }
-  .nf-br { display: inline; }
   .nf-nav { gap: 12px 40px; padding-top: 28px; }
 }
 
