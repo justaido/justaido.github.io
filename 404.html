@@ -3,22 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-hashes' 'sha256-Yhj8+54oolSdK174PLTD3I2z7QpTmsLMMgGUAKAykhA='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'none'">
-  <meta name="theme-color" content="#f5f5f7">
+  <meta name="theme-color" content="#171717">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Not found · Amantayev</title>
   <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/site.css?v=2612041501">
+  <link rel="stylesheet" href="/assets/css/404.css?v=2612051532">
 </head>
-<body>
+<body class="page-404">
   <div class="preloader" aria-hidden="true"></div>
   <div class="page-shell">
     <header data-header></header>
-    <main class="grid page-hero">
-      <h1 class="proj-k reveal">404</h1>
-      <p class="text-body reveal">This page doesn’t exist. <a href="/" style="text-decoration:underline">Back to work</a></p>
+    <canvas class="nf-glitch" data-glitch="/assets/img/about/aidos.jpg" aria-hidden="true"></canvas>
+    <main class="nf-main">
+      <p class="nf-k reveal">404 — Page not found</p>
+      <h1 class="nf-title reveal"><span>This page <br class="nf-br">doesn’t exist.</span> <a href="/">Back to work</a></h1>
+      <nav class="nf-nav reveal" lang="ru" aria-label="Разделы">
+        <a href="/">Работы</a>
+        <a href="/vault/">Архив</a>
+        <a href="/about/">Обо мне</a>
+      </nav>
     </main>
     <footer data-footer></footer>
   </div>
+  <script src="/assets/js/glitch.js?v=2612051532" defer></script>
   <script src="/assets/js/vendor/gsap-3.15.1.min.js" defer></script>
   <script src="/assets/js/site.js?v=2612041501" defer></script>
 </body>

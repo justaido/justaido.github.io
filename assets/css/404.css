@@ -1,0 +1,30 @@
+/* 404 only: dark page. The menu panel lives outside .page-shell and stays light. */
+body.page-404 { background: #171717; }
+.page-404 .page-shell { --paper: #171717; --ink: #f5f5f7; color: var(--ink); display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; overflow: hidden; isolation: isolate; }
+.page-404 .preloader { --paper: #171717; --ink: #f5f5f7; }
+.page-404 .site-header.is-scrolled { background: rgba(23, 23, 23, .72); }
+.page-404 .page-shell .header-logo, .page-404 .page-shell .footer-logo { filter: brightness(0) invert(1); }
+
+.nf-glitch { position: absolute; z-index: -1; width: min(112vh, 78vw); aspect-ratio: 1; left: 66%; top: 52%; transform: translate(-50%, -50%); filter: brightness(.72) contrast(1.15); pointer-events: none; -webkit-mask-image: linear-gradient(#000 75%, transparent); mask-image: linear-gradient(#000 75%, transparent); }
+.nf-main { flex: 1; display: flex; flex-direction: column; padding: 80px var(--pad) 0; }
+.nf-k { font-size: 12px; line-height: 12px; font-weight: 400; letter-spacing: 1px; text-transform: uppercase; opacity: .55; }
+.nf-title { margin-top: 36px; font-size: clamp(40px, 7.4vw, 118px); line-height: 1; letter-spacing: -.03em; }
+.nf-title span, .nf-title a { display: block; width: fit-content; }
+.nf-title a { text-decoration: underline; text-decoration-thickness: .045em; text-underline-offset: .12em; }
+.nf-title a:active { color: var(--accent); }
+@media (hover: hover) and (pointer: fine) { .nf-title a:hover { color: var(--accent); } }
+.nf-nav { margin-top: auto; display: flex; flex-wrap: wrap; gap: 12px 60px; border-top: 1px solid rgba(245, 245, 247, .18); padding: 36px 0 6px; }
+.nf-nav a { font-size: 12px; line-height: 16px; letter-spacing: 1px; text-transform: uppercase; padding: 8px 0; margin: -8px 0; }
+.page-404 .footer-divider { display: none; }
+.page-404 .footer-row { padding-top: 40px; padding-bottom: calc(30px + env(safe-area-inset-bottom)); }
+
+.nf-br { display: none; }
+/* the header already shows these links on desktop */
+@media (min-width: 992px) { .nf-nav { display: none; } }
+@media (max-width: 767px) {
+  .nf-glitch { width: 150vw; left: 52%; top: 54%; }
+  .nf-main { padding-top: 70px; }
+  .nf-title { font-size: min(11.2vw, 64px); margin-top: 30px; }
+  .nf-br { display: inline; }
+  .nf-nav { gap: 12px 40px; padding-top: 28px; }
+}
