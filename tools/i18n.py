@@ -68,7 +68,7 @@ def translate(source, page, lang):
     source = source.replace('<html lang="ru">', f'<html lang="{lang}">')
     source = re.sub(r'href="/(?!assets/|en/|kk/)', f'href="/{lang}/', source)  # internal links keep the language
     source = source.replace(f'property="og:url" content="{SITE}/', f'property="og:url" content="{SITE}/{lang}/')
-    return source.replace("/assets/img/og.png", f"/assets/img/og-{lang}.png")
+    return source
 
 
 def main():
