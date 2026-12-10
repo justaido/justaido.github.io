@@ -253,6 +253,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
   row-gap: 50px;
 }
 .proj-meta { display: grid; grid-template-columns: 1fr auto; gap: 24px 25px; }
+.proj-meta, .proj-meta dd { margin: 0; }  /* dl/dd: drop browser default indents */
 .proj-meta.is-lead { margin-bottom: 70px; }
 .proj-field { display: flex; flex-direction: column; }
 .proj-field.is-end { text-align: right; }
