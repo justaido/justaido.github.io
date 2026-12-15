@@ -471,9 +471,9 @@ html:not(.js) .media-fade { animation: show-failsafe 0s 4s forwards; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
 
-/* desktop: the contacts card is 70% of the full width, centred */
+/* desktop: the contacts card matches the shrunk page width */
 @media (min-width: 768px) {
-  .panel-card { left: 0; right: 0; width: calc((100vw - 50px) * .7); margin: auto; }
+  .panel-card { left: 58px; right: 58px; }  /* as wide as the page shrunk behind it (58px each side, see scaleFor) */
   .panel-statement { grid-column: 1 / span 6; }
 }
 
@@ -533,8 +533,7 @@ html:not(.js) .media-fade { animation: show-failsafe 0s 4s forwards; }
   .footer-links { flex-direction: column; align-items: flex-start; justify-content: flex-start; row-gap: 12px; }
   .footer-full { display: flex; flex-direction: column; align-items: flex-start; gap: 0; padding: 35px 0 calc(40px + env(safe-area-inset-bottom)); }
   .footer-full-links { flex-direction: column; align-items: flex-start; row-gap: 14px; }
-  .footer-full-place { position: relative; align-self: stretch; margin-top: 40px; padding-top: 24px; }
-  .footer-full-place::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; transform: scaleY(.5); transform-origin: top; background: var(--panel-backdrop); }
+  .footer-full-place { position: relative; align-self: stretch; margin-top: 40px; }
   .footer-full .credit { padding-top: 24px; }
   .footer-full-logo { margin-top: 15px; }
 
