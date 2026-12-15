@@ -510,6 +510,23 @@ function initProjectLayout() {
   let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(align, 100); });
 }
 
+/* ---------- link spotlight: hovering a text link dims its neighbours ---------- */
+function initSpotlight() {
+  if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  const groupOf = a => {
+    let g = a.parentElement;
+    for (let i = 0; g && i < 4; i++, g = g.parentElement) if (g.querySelectorAll(".roll").length > 1) return g;
+    return null;
+  };
+  const on = a => { const g = groupOf(a); if (!g) return; a.classList.add("is-spot"); g.classList.add("roll-spot"); };
+  const off = a => { a.classList.remove("is-spot"); const g = groupOf(a); if (g && !g.querySelector(".is-spot")) g.classList.remove("roll-spot"); };
+  const pick = e => e.target.closest && e.target.closest(".roll");
+  document.addEventListener("pointerover", e => { const a = pick(e); if (a && !a.contains(e.relatedTarget)) on(a); });
+  document.addEventListener("pointerout", e => { const a = pick(e); if (a && !a.contains(e.relatedTarget)) off(a); });
+  document.addEventListener("focusin", e => { const a = pick(e); if (a && a.matches(":focus-visible")) on(a); });
+  document.addEventListener("focusout", e => { const a = pick(e); if (a) off(a); });
+}
+
 /* ---------- smooth scroll (Lenis), driven by the GSAP ticker ---------- */
 function initLenis() {
   if (reduceMotion || !window.Lenis) return;
@@ -623,6 +640,7 @@ initRows();
 initCredits();
 initProjectLayout();
 initSliders();
+initSpotlight();
 initTransitions();
 document.documentElement.classList.add("js"); // switches off the CSS fallback
 initPreloader().then(() => { const textDone = reveal(); initInView(textDone); });

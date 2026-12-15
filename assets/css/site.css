@@ -79,19 +79,11 @@ p { margin: 0; }
 .roll-clip { display: block; position: relative; overflow: hidden; }
 .roll-text { display: block; transition: transform .5s var(--ease-out); }
 .roll-text.roll-clone { position: absolute; top: 100%; left: 0; }
-/* hover: a band of light sweeps across the word, left to right, again and again while hovered */
+/* hover: spotlight (variant 10) — the other links of the same group blur and fade,
+   the hovered one stays sharp. Group is found in site.js (initSpotlight). filter, not opacity. */
 .roll-text.roll-clone { display: none; }
-@keyframes roll-wave { from { background-position: 100% 0; } to { background-position: 0 0; } }
 @media (hover: hover) and (pointer: fine) {
-  .roll:hover .roll-text,
-  .roll:focus-visible .roll-text {
-    background-image: linear-gradient(90deg, currentColor 0 38%, color-mix(in srgb, currentColor 22%, transparent) 50%, currentColor 62% 100%);
-    background-size: 300% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    animation: roll-wave 1.4s linear infinite;
-  }
+  .roll-spot .roll:not(.is-spot) { filter: opacity(.22) blur(1.5px); transition-duration: .4s; }
   .panel-page:hover { filter: opacity(.5); }
   .roll:active, .panel-page:active { filter: opacity(0); transition-duration: .08s; }
 }
