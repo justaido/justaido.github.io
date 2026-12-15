@@ -79,10 +79,20 @@ p { margin: 0; }
 .roll-clip { display: block; position: relative; overflow: hidden; }
 .roll-text { display: block; transition: transform .5s var(--ease-out); }
 .roll-text.roll-clone { position: absolute; top: 100%; left: 0; }
+/* hover: a band of light sweeps across the word, left to right, again and again while hovered */
+.roll-text.roll-clone { display: none; }
+@keyframes roll-wave { from { background-position: 100% 0; } to { background-position: 0 0; } }
 @media (hover: hover) and (pointer: fine) {
   .roll:hover .roll-text,
-  .roll:focus-visible .roll-text { transform: translateY(-100%); }
-  .roll:hover, .panel-page:hover { filter: opacity(.5); }
+  .roll:focus-visible .roll-text {
+    background-image: linear-gradient(90deg, currentColor 0 38%, color-mix(in srgb, currentColor 22%, transparent) 50%, currentColor 62% 100%);
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: roll-wave 1.4s linear infinite;
+  }
+  .panel-page:hover { filter: opacity(.5); }
   .roll:active, .panel-page:active { filter: opacity(0); transition-duration: .08s; }
 }
 /* hover: half transparent; press: gone (mouse) or white (touch).
@@ -141,6 +151,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
   font-size: 12px;
   line-height: 12px;
 }
+@media (min-width: 768px) { .home-intro { font-size: 18px; line-height: 28px; } }
 .project-list { display: flex; flex-direction: column; margin-top: 130px; }
 
 .project-row {
@@ -288,7 +299,8 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .about-hero { grid-template-rows: auto auto; align-items: end; }
 .about-hero .about-text { grid-row: 1; }
 .about-hero .about-tools { grid-row: 2; }
-.about-photo { grid-column: 9 / span 4; grid-row: 1 / span 2; align-self: center; margin: 0; }
+/* centred in the right half: 4 columns wide inside columns 7–12 */
+.about-photo { grid-column: 7 / -1; grid-row: 1 / span 2; align-self: center; justify-self: center; width: calc((100% - 5 * var(--gap)) / 6 * 4 + 3 * var(--gap)); margin: 0; }
 .about-photo-frame {
   background: #fbfbfd;
   padding: 7% 7% 24%;
@@ -352,6 +364,12 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .footer-logo { height: 17px; width: auto; }
 .credit { font-size: var(--credit-size); line-height: 1.3; font-weight: var(--credit-weight); }
 .footer-links { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 12px clamp(30px, 5.7vw, 82px); }
+
+/* "full" footer (About): the menu's bottom — contacts | city and time, then credit | logo */
+.footer-full { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 30px 25px; padding: 50px 0 calc(50px + env(safe-area-inset-bottom)); }
+.footer-full-links { display: flex; column-gap: 20px; }
+.footer-full-logo { display: block; line-height: 0; justify-self: end; }
+.footer-full-place { justify-self: end; }
 
 /* ---------- contact / menu panel ----------
    layer -1: dark backdrop · layer 0: page · layer +1: menu card */
@@ -453,6 +471,12 @@ html:not(.js) .media-fade { animation: show-failsafe 0s 4s forwards; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
 
+/* desktop: the contacts card is 70% of the full width, centred */
+@media (min-width: 768px) {
+  .panel-card { left: 0; right: 0; width: calc((100vw - 50px) * .7); margin: auto; }
+  .panel-statement { grid-column: 1 / span 6; }
+}
+
 /* ---------- tablet ---------- */
 @media (max-width: 991px) {
   .proj-media-col { grid-column-end: span 7; }
@@ -507,6 +531,12 @@ html:not(.js) .media-fade { animation: show-failsafe 0s 4s forwards; }
   .credit { font-size: var(--credit-size-mobile); white-space: nowrap; }
   .footer-brand { flex-direction: column; align-items: flex-start; }
   .footer-links { flex-direction: column; align-items: flex-start; justify-content: flex-start; row-gap: 12px; }
+  .footer-full { display: flex; flex-direction: column; align-items: flex-start; gap: 0; padding: 35px 0 calc(40px + env(safe-area-inset-bottom)); }
+  .footer-full-links { flex-direction: column; align-items: flex-start; row-gap: 14px; }
+  .footer-full-place { position: relative; align-self: stretch; margin-top: 40px; padding-top: 24px; }
+  .footer-full-place::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; transform: scaleY(.5); transform-origin: top; background: var(--panel-backdrop); }
+  .footer-full .credit { padding-top: 24px; }
+  .footer-full-logo { margin-top: 15px; }
 
   .panel-card {
     /* a full-screen sheet, uniformly scaled (by GSAP) with the page underneath */

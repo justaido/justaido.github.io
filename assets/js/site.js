@@ -100,7 +100,17 @@ function renderChrome() {
   if (footer) {
     const kind = footer.dataset.footer;
     footer.className = "site-footer";
-    footer.innerHTML = kind === "clean" ? "" : `
+    const place = `<div class="panel-time"><span>${SITE.city}</span><span class="panel-light is-on"></span><span data-clock></span></div>`;
+    // "full": the same bottom as the menu: contacts and city/time, then credit and logo
+    if (kind === "full") footer.innerHTML = `
+      <div class="footer-divider"></div>
+      <div class="footer-full">
+        <div class="footer-full-links">${SITE.links.map(l => linkFor(l)).join("")}</div>
+        <div class="footer-full-place">${place}</div>
+        <div class="credit">${SITE.copyright}</div>
+        <a class="footer-full-logo" href="${BASE}/" aria-label="Home"><img class="footer-logo" src="${LOGO_SRC}?v=2612030230" alt="${SITE.name} logo" loading="lazy"></a>
+      </div>`;
+    else footer.innerHTML = kind === "clean" ? "" : `
       <div class="footer-divider"></div>
       <div class="footer-row${kind === "links" ? " is-home" : ""}">
         ${kind === "links"
@@ -239,21 +249,21 @@ function initPanel() {
    Time is always Almaty time. The dot is green (available) except daily
    from 23:00 to 06:00 Almaty time, when it turns red (unavailable). */
 function initClock() {
-  const el = $("[data-clock]");
-  const light = $(".panel-light");
-  if (!el) return;
+  const clocks = $$("[data-clock]");
+  const lights = $$(".panel-light");
+  if (!clocks.length) return;
   const fmt = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: SITE.timeZone });
   const hourFmt = new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: SITE.timeZone });
   const tick = () => {
     const now = new Date();
-    el.textContent = fmt.format(now);
+    clocks.forEach(el => { el.textContent = fmt.format(now); });
     const h = parseInt(hourFmt.format(now), 10);
     const away = h >= SITE.offHours[0] || h < SITE.offHours[1];
-    if (light) {
+    lights.forEach(light => {
       light.classList.toggle("is-on", !away);
       light.classList.toggle("is-off", away);
       light.title = away ? "Unavailable now" : "Available";
-    }
+    });
   };
   tick();
   setInterval(tick, 15000);
