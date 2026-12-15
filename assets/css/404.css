@@ -40,3 +40,7 @@ body.page-404 { background: #171717; }
 }
 /* phones: the logo sits under the copyright */
 @media (max-width: 767px) { .page-404 .footer-brand { flex-direction: column-reverse; } }
+/* no logo beside the credit (16.12.2026) */
+.page-404 .footer-brand > a { display: none; }
+/* desktop: the two small lines at twice the size */
+@media (min-width: 992px) { .nf-k, .nf-link { font-size: 24px; line-height: 32px; } }
