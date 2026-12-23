@@ -14,10 +14,6 @@ Site: https://justaido.github.io (Russian), https://justaido.github.io/kk/ (Kaza
 - [Trust No One](https://justaido.github.io/en/trust-no-one/): ALÆN, 2025. Director, editor.
 - [My Prophet ﷺ in My Heart (Пайғамбарым ﷺ жүрегімде)](https://justaido.github.io/en/paygambarym-zhuregimde/): Molda Academy YouTube channel, 2024–2025. Director of photography, editor, YouTube channel management.
 
-## Software
-
-- [F2 Remote for Mac](https://github.com/justaido/Zoom-F2-Remote-for-Mac): free, source-available macOS app for the Zoom F2-BT field recorder. Remote control, settings and exact timecode on import.
-
 ## About
 
 - [About](https://justaido.github.io/en/about/)
