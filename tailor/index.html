@@ -48,13 +48,13 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 #look img{transition:transform .5s cubic-bezier(.2,.9,.3,1.15)}
 
 #camera{--c:#303135;color:#fff}
-.scan{position:relative;aspect-ratio:745/765;width:min(100%,max(300px,66svh));margin:auto;line-height:1.25}
+.scan{position:relative;container-type:inline-size;aspect-ratio:745/765;width:min(100%,max(300px,66svh));margin:auto;line-height:1.25}
 .scan img{width:100%}
-.ink{position:absolute;inset:0;color:var(--lime);display:flex;flex-direction:column;padding:3.5% 7% 0;-webkit-mask:url(img/dark.webp) 0 0/100% 100%;mask:url(img/dark.webp) 0 0/100% 100%}
+.ink{position:absolute;inset:0;color:var(--lime);display:flex;flex-direction:column;padding:3.5% 5% 0;-webkit-mask:url(img/dark.webp) 0 0/100% 100%;mask:url(img/dark.webp) 0 0/100% 100%}
 .ink.light{color:#B980DF;-webkit-mask-image:url(img/light.webp);mask-image:url(img/light.webp)}
 .ink i{flex:1;border:1px solid;margin:8px 0}
-.scan p{font:clamp(20px,1.9vw,29px)/1.2 MM,monospace;letter-spacing:-.02em}
-.scan .acc{font-size:clamp(13px,1.25vw,19px)}
+.scan p{font:16px/1.2 MM,monospace;letter-spacing:-.02em}
+.scan p{font-size:5.1cqw}.scan .acc{font-size:3.5cqw}
 .over,.under{display:flex;justify-content:space-between;align-items:baseline;gap:12px;white-space:nowrap}
 
 #shop{--c:var(--orange)}
@@ -155,7 +155,7 @@ footer .logo{width:min(60vw,320px);color:var(--lime);margin-bottom:36px}
 
 <section id="camera">
  <div class="two"><div><h2>Одно фото, и вещь уже в шкафу</h2><p class="lead">Камера сама убирает фон, узнаёт вещь, её цвет и материал. А с бирки читает состав и правила ухода.</p></div>
- <div class="scan"><img src="img/m07.webp" width="745" height="715" alt="Белая рубашка в рамке камеры TAILOR"><div class="ink"><div class="over"><p>рубашка</p><p>белая</p></div><i></i><div class="under"><p class="acc">точность 97%</p><p>13 сочетаний</p></div></div><div class="ink light" aria-hidden="true"><div class="over"><p>рубашка</p><p>белая</p></div><i></i><div class="under"><p class="acc">точность 97%</p><p>13 сочетаний</p></div></div></div></div>
+ <div class="scan"><img src="img/m07.webp" width="745" height="715" alt="Белая рубашка в рамке камеры TAILOR"><div class="ink"><div class="over"><p>белая рубашка</p></div><i></i><div class="under"><p class="acc">точность 97%</p><p>13 сочетаний</p></div></div><div class="ink light" aria-hidden="true"><div class="over"><p>белая рубашка</p></div><i></i><div class="under"><p class="acc">точность 97%</p><p>13 сочетаний</p></div></div></div></div>
 </section>
 
 <section id="shop">
