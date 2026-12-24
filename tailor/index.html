@@ -30,6 +30,7 @@ section>*{width:100%;max-width:1500px;margin-inline:auto}
 #start{--c:var(--lime);border-radius:0;margin:0;align-content:stretch;grid-template-rows:1fr auto;padding-top:clamp(20px,3vw,44px)}
 .poster{position:relative;align-self:center}
 .logo{display:block;width:100%;fill:currentColor}
+.poster{--w:min(90vw,1500px,92svh);--g:min(var(--w)*.46,(100vw - var(--w))*.58 + var(--w)*.03)}
 .poster .logo{width:min(100%,92svh);margin:auto}
 .poster .board{position:absolute;inset:0;height:100%}
 #start h1{font-size:clamp(min(40px,10.3vw),5.2vw,88px)}
@@ -125,10 +126,10 @@ footer .logo{width:min(60vw,320px);color:var(--lime);margin-bottom:36px}
  .todo{grid-template-columns:1fr 1fr}
 }
 @media(min-width:640px) and (max-width:899px){.caps{grid-template-columns:repeat(3,1fr)}.caps h3{font-size:22px}}
+@media(max-width:899px),(max-aspect-ratio:1/1){.poster{align-self:start;aspect-ratio:1/1.2}.poster .logo{width:100%}#start{align-content:space-between}}
+@media(min-width:900px) and (max-aspect-ratio:1/1){.poster{aspect-ratio:1/1}}
 @media(max-width:899px){
  .rail{grid-template-columns:repeat(4,1fr)}.rail div:nth-child(n+5){display:none}
- .poster{align-self:start;aspect-ratio:1/1.2}.poster .logo{width:100%}
- #start{align-content:space-between}
  #works .row{justify-content:start}
 }
 @media(prefers-reduced-motion:no-preference){@supports(animation-timeline:view()){
@@ -210,7 +211,7 @@ footer .logo{width:min(60vw,320px);color:var(--lime);margin-bottom:36px}
 const $=s=>document.querySelector(s);
 // [piece, left %, top %, width %, turn, drift]
 const B={
- hero:[['w31',0,12,25,-7,.8],['w30',73,20,28,7,-.7],['m15',19,53,17,5,-.5],['w39',68,72,10,10,1]],
+ hero:[['w31',-.9,12,1,-6,.5],['w45',-.58,70,.6,-8,.8],['m15',-.04,20,.98,6,-.4],['w37',.12,66,.46,9,.6]],
  heroS:[['w31',-3,30,44,-7,.5],['w30',50,36,50,6,-.4],['m15',22,57,46,-3,.4],['w39',70,66,22,10,.6],['w45',-2,77,32,-6,.3]],
  work:[['w05',4,2,42,-4,.3],['w30',48,6,46,5,-.3],['w17',12,46,26,2,.2],['w45',48,50,38,0,-.2],['w39',66,73,18,6,.4]],
  trip:[['m07',3,2,44,-4,.3],['m32',48,4,46,4,-.3],['m24',14,48,22,2,.2],['m45',44,48,48,-4,-.2],['m42',52,78,14,8,.4]],
@@ -222,7 +223,9 @@ const L=[
  ['#F8D3C5',[['m07',2,0,50,-2],['m35',50,4,48,3],['m19',14,46,27,0],['m39',58,58,24,4]]]];
 const put=(el,a)=>el.innerHTML=a.map(([n,x,y,w,r,k])=>`<img src="img/${n}.webp" alt="" style="left:${x}%;top:${y}%;width:${w}%;rotate:${r}deg;--k:${k||0}">`).join('');
 document.querySelectorAll('[data-b]').forEach(e=>put(e,B[e.dataset.b]));
-const small=matchMedia('(max-width:899px)'),hero=()=>put($('[data-b=hero]'),small.matches?B.heroS:B.hero);hero();small.onchange=hero;
+// On a wide screen the pieces hang beside the logo: x and width are in --g, the free space next to it, counted from its nearest edge.
+const small=matchMedia('(max-width:899px),(max-aspect-ratio:1/1)'),hero=()=>{const b=$('[data-b=hero]');if(small.matches)return put(b,B.heroS);
+ b.innerHTML=B.hero.map(([n,x,y,w,r,k],i)=>`<img src="img/${n}.webp" alt="" style="left:calc(50% ${i<2?'-':'+'} var(--w)/2 + var(--g)*${x});top:${y}%;width:calc(var(--g)*${w});rotate:${r}deg;--k:${k}">`).join('')};hero();small.onchange=hero;
 let i=0;const show=()=>{put($('#look'),L[i][1]);$('#today').style.setProperty('--c',L[i][0])};show();
 $('#next').onclick=()=>{i=(i+1)%L.length;show();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)$('#look').querySelectorAll('img').forEach((e,n)=>e.animate([{transform:'translateY(40px) scale(.86)'},{transform:'none'}],{duration:420,delay:n*35,fill:'backwards',easing:'cubic-bezier(.2,.9,.3,1.2)'}))};
 const off=new Set(Array.from({length:31},(_,n)=>(n*61+7)%118));
