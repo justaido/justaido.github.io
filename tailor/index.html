@@ -52,9 +52,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 .scan figure{border:1px solid;margin:10px 0 8px}
 .scan img{width:100%}
 .scan p{font:clamp(20px,1.9vw,29px)/1.2 MM,monospace;letter-spacing:-.02em}
-.scan>p+p{margin-top:8px}
-.scan small{display:block;font:clamp(14px,1.05vw,17px)/1.25 M,Helvetica}
-.under{display:flex;justify-content:space-between}.under p+p{text-align:right}
+.scan .acc{letter-spacing:0;font:clamp(14px,1.05vw,17px)/1.25 M,Helvetica}
+.over,.under{display:flex;justify-content:space-between;align-items:baseline;gap:12px;white-space:nowrap}
 
 #shop{--c:var(--orange)}
 #works{--c:var(--ink);color:#fff}
@@ -154,7 +153,7 @@ footer .logo{width:min(60vw,320px);color:var(--lime);margin-bottom:36px}
 
 <section id="camera">
  <div class="two"><div><h2>Одно фото, и вещь уже в шкафу</h2><p class="lead">Камера сама убирает фон, узнаёт вещь, её цвет и материал. А с бирки читает состав и правила ухода.</p></div>
- <div class="scan"><p><small>тип</small>пальто</p><p><small>цвет</small>красное, шерсть</p><figure><img src="img/w31.webp" width="587" height="766" alt="Красное пальто в рамке камеры TAILOR"></figure><div class="under"><p><small>точность</small>97%</p><p><small>подходит к</small>10 вещам</p></div></div></div>
+ <div class="scan"><div class="over"><p>пальто</p><p>красное</p></div><figure><img src="img/w31.webp" width="587" height="766" alt="Красное пальто в рамке камеры TAILOR"></figure><div class="under"><p class="acc">точность 97%</p><p>10 сочетаний</p></div></div></div>
 </section>
 
 <section id="shop">
