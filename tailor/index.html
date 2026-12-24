@@ -41,6 +41,7 @@ section>*{width:100%;max-width:1500px;margin-inline:auto}
 #grid .off{filter:brightness(0);opacity:.13}
 .fact{display:grid;gap:18px}
 .fact b{font:400 clamp(72px,11vw,176px)/.85 MD,Helvetica;letter-spacing:-.06em;display:block}
+.fact .note{margin-top:10px}
 
 #today{--c:var(--lilac);transition:background-color .5s}
 button{font:500 17px/1 M,Helvetica;color:#fff;background:var(--ink);border:0;border-radius:99px;min-height:60px;padding:0 32px;cursor:pointer;margin-top:clamp(20px,2.4vw,36px)}
@@ -118,7 +119,7 @@ footer .logo{width:min(60vw,320px);color:var(--lime);margin-bottom:36px}
  .people{flex-direction:column;flex-wrap:nowrap;justify-content:space-between;gap:20px;margin:0}.people a{padding:0;line-height:1}.people b{line-height:.8;margin-bottom:16px}
  .open{display:grid;grid-template-columns:1.5fr 1fr;gap:5vw;align-items:end}.open .lead{margin:0}
  #grid{grid-template-columns:repeat(20,1fr)}
- .fact{grid-template-columns:auto auto 1fr;gap:5vw;align-items:end}
+ .fact{grid-template-columns:auto 1fr;gap:clamp(28px,2.4vw,40px) 5vw}.fact .note{grid-column:1/-1;max-width:none}
  .steps,.caps{grid-template-columns:repeat(3,1fr)}
  .price{grid-template-columns:1.35fr 1fr 1fr}
  .nums div{grid-template-columns:minmax(0,1.1fr) 1fr}
