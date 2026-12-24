@@ -16,3 +16,10 @@ HTML, CSS, JavaScript. Хостинг: GitHub Pages.
 - тексты: `i18n/kk.json`, `i18n/en.json`
 - после любой правки страницы: `python3 tools/i18n.py` (собирает `kk/`, `en/` и `sitemap.xml`)
 - тексты шапки и меню: `UI` в `assets/js/site.js`
+
+## Тестовые версии
+Адреса: `/test/a/` (кадр на весь экран) и `/test/b/` (цветное поле). Доступны только по прямой ссылке: `noindex`, нет в меню и в `sitemap.xml`. Основной сайт их не использует.
+- `test/app.js`, `test/app.css`: общий код обеих версий, версия задаётся `data-version` в `index.html`
+- `test/content.js`: тексты и медиа, собираются с основных страниц: `python3 tools/test/content.py` (после `i18n.py`)
+- `test/media/`: короткие фрагменты роликов, `-p` вертикальные, `-l` горизонтальные
+- удалить: папки `test/` и `tools/test/`
