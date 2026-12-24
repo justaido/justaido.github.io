@@ -48,13 +48,13 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 #look img{transition:transform .5s cubic-bezier(.2,.9,.3,1.15)}
 
 #camera{--c:#303135;color:#fff}
-.scan{position:relative;max-width:720px;margin:auto;color:var(--lime);line-height:1.25}
+.scan{width:min(80%,max(270px,58svh*0.766));margin:auto;color:var(--lime);line-height:1.25}
 .scan figure{border:1px solid;margin:10px 0 8px}
 .scan img{width:100%}
 .scan p{font:clamp(20px,1.9vw,29px)/1.2 MM,monospace;letter-spacing:-.02em}
-.scan p+p{margin-top:8px}
+.scan>p+p{margin-top:8px}
 .scan small{display:block;font:clamp(14px,1.05vw,17px)/1.25 M,Helvetica}
-.scan .goes{text-align:right}
+.under{display:flex;justify-content:space-between}.under p+p{text-align:right}
 
 #shop{--c:var(--orange)}
 #works{--c:var(--ink);color:#fff}
@@ -113,7 +113,6 @@ footer .logo{width:min(60vw,320px);color:var(--lime);margin-bottom:36px}
  #start h1{max-width:none}
  .end{display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(24px,4vw,64px);margin-bottom:clamp(40px,4vw,64px)}footer .end .logo{width:clamp(300px,24vw,380px);margin:0}
  .people{flex-direction:column;flex-wrap:nowrap;justify-content:space-between;gap:20px;margin:0}.people a{padding:0;line-height:1}.people b{line-height:.8;margin-bottom:16px}
- .scan{width:max(380px,min(100%,66svh))}
  .open{display:grid;grid-template-columns:1.5fr 1fr;gap:5vw;align-items:end}.open .lead{margin:0}
  #grid{grid-template-columns:repeat(20,1fr)}
  .fact{grid-template-columns:auto auto 1fr;gap:5vw;align-items:end}
@@ -155,7 +154,7 @@ footer .logo{width:min(60vw,320px);color:var(--lime);margin-bottom:36px}
 
 <section id="camera">
  <div class="two"><div><h2>Одно фото, и вещь уже в шкафу</h2><p class="lead">Камера сама убирает фон, узнаёт вещь, её цвет и материал. А с бирки читает состав и правила ухода.</p></div>
- <div class="scan"><p><small>тип</small>свитер</p><p><small>цвет</small>бежевый, шерсть</p><figure><img src="img/w09.webp" width="734" height="673" alt="Бежевый свитер в рамке камеры TAILOR"></figure><p class="goes"><small>подходит к</small>13 вещам</p></div></div>
+ <div class="scan"><p><small>тип</small>пальто</p><p><small>цвет</small>красное, шерсть</p><figure><img src="img/w31.webp" width="587" height="766" alt="Красное пальто в рамке камеры TAILOR"></figure><div class="under"><p><small>точность</small>97%</p><p><small>подходит к</small>10 вещам</p></div></div></div>
 </section>
 
 <section id="shop">
