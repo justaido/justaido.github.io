@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>TAILOR для инвесторов</title>
+<meta name="claude:search" content="Презентация приложения TAILOR на русском языке: цифровой гардероб, который собирает образы из вашей одежды. Страница листается как слайды, на телефоне и на компьютере: идея, экраны приложения, услуга стилиста, капсулы, доход, рынок и сумма инвестиций. Крупный текст, яркие цветные разделы, фотографии одежды. Pitch deck, investor presentation.">
+<style>
+@font-face{font-family:MD;src:url(font/Display.woff2);font-display:swap}
+@font-face{font-family:M;src:url(font/Regular.woff2);font-display:swap}
+@font-face{font-family:MM;src:url(font/Mono.woff2);font-display:swap}
+@font-face{font-family:M;font-weight:500;src:url(font/Medium.woff2);font-display:swap}
+:root{color-scheme:light;--ink:#161617;--lime:#E0F47E;--lilac:#DBBBF7;--sky:#BFE0F7;--blush:#F8D3C5;--orange:#F2643A;--blue:#4356CC;--r:clamp(32px,5vw,72px)}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--ink)}
+body{margin:0;background:var(--ink);color:var(--ink);font:clamp(17px,1.45vw,22px)/1.42 M,Helvetica,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%;height:auto}
+h1,h2,h3,p,ul,ol,figure{margin:0;padding:0}
+h1,h2{font:400 clamp(min(43px,10.3vw),7.4vw,124px)/.98 MD,Helvetica,Arial,sans-serif;letter-spacing:-.045em;text-wrap:balance}
+h3{font:400 clamp(26px,2.5vw,40px)/1.08 MD,Helvetica,Arial,sans-serif;letter-spacing:-.03em}
+section{position:relative;min-height:100vh;min-height:100svh;padding:clamp(56px,7vw,112px) max(20px,5vw) calc(clamp(56px,7vw,112px) + var(--r));border-radius:var(--r) var(--r) 0 0;margin-top:calc(var(--r)*-1);background:var(--c,#fff);overflow:clip;display:grid;align-content:center;gap:clamp(28px,4vw,64px)}
+section>*{width:100%;max-width:1500px;margin-inline:auto}
+.lead{max-width:30em;margin-top:clamp(18px,2vw,32px)}
+.note{font-size:14px;line-height:1.4;opacity:.72}
+.two{display:grid;gap:clamp(28px,5vw,96px);align-items:center}
+.plan{display:inline-block;font-weight:500;font-size:15px;line-height:1;padding:9px 14px 10px;border-radius:99px;background:var(--ink);color:#fff;margin-bottom:clamp(16px,2vw,28px)}
+.board{position:relative;width:100%;margin-inline:auto}
+.board img{position:absolute;height:auto;filter:drop-shadow(0 14px 16px #0000001f)}
+.phone{background:#0b0b0c;border-radius:clamp(38px,4vw,58px);padding:clamp(7px,.7vw,10px);width:min(76vw,370px,calc(88svh*.47));margin-inline:auto;box-shadow:0 40px 70px -30px #0000006b}
+.phone img{width:100%;border-radius:clamp(31px,3.4vw,49px)}
+
+#start{--c:var(--lime);border-radius:0;margin:0;align-content:stretch;grid-template-rows:1fr auto;padding-top:clamp(20px,3vw,44px)}
+.poster{position:relative;align-self:center}
+.logo{display:block;width:100%;fill:currentColor}
+.poster .logo{width:min(100%,92svh);margin:auto}
+.poster .board{position:absolute;inset:0;height:100%}
+#start h1{font-size:clamp(min(40px,10.3vw),5.2vw,88px)}
+
+#closet{--c:#fff}
+#grid{display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(3px,.6vw,10px) clamp(2px,.5vw,10px)}
+#grid i{aspect-ratio:1;background:url(img/all.webp) 0 0/1000% 500%}
+#grid .off{filter:brightness(0);opacity:.13}
+.fact{display:grid;gap:18px}
+.fact b{font:400 clamp(72px,11vw,176px)/.85 MD,Helvetica;letter-spacing:-.06em;display:block}
+
+#today{--c:var(--lilac);transition:background-color .5s}
+button{font:500 17px/1 M,Helvetica;color:#fff;background:var(--ink);border:0;border-radius:99px;min-height:60px;padding:0 32px;cursor:pointer;margin-top:clamp(20px,2.4vw,36px)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+#look{aspect-ratio:1/1.04;max-width:min(680px,80svh)}
+#look img{transition:transform .5s cubic-bezier(.2,.9,.3,1.15)}
+
+#camera{--c:#303135;color:#fff}
+.scan{position:relative;max-width:720px;margin:auto;color:var(--lime);line-height:1.25}
+.scan figure{border:1px solid;margin:10px 0 8px}
+.scan img{width:100%}
+.scan p{font:clamp(20px,1.9vw,29px)/1.2 MM,monospace;letter-spacing:-.02em}
+.scan p+p{margin-top:8px}
+.scan small{display:block;font:clamp(14px,1.05vw,17px)/1.25 M,Helvetica}
+.scan .goes{text-align:right}
+
+#shop{--c:var(--orange)}
+#works{--c:var(--ink);color:#fff}
+.row{display:flex;gap:clamp(16px,2.4vw,40px);overflow-x:auto;scroll-snap-type:x mandatory;width:100vw;max-width:none;margin-inline:calc(50% - 50vw);padding:0 max(20px,5vw,calc(50vw - 750px));scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.row figure{flex:none;scroll-snap-align:center;width:min(66vw,310px)}
+.row .phone{width:100%;padding:0;box-shadow:none}
+.row figcaption{margin-top:16px;text-align:center}
+#works .row{justify-content:safe center}
+
+#stylist{--c:var(--blue);color:#fff}
+#stylist .plan,#capsules .plan{background:#fff;color:var(--ink)}
+.rail{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(8px,2vw,32px);align-items:start;padding-top:clamp(28px,3vw,46px);width:100vw;max-width:none;margin-inline:calc(50% - 50vw);padding-inline:max(20px,5vw)}
+.rail::before{content:"";position:absolute;left:0;right:0;top:0;height:clamp(6px,.6vw,10px);background:var(--ink)}
+.rail div{position:relative}
+.rail div::before{content:"";position:absolute;left:50%;top:calc(-1*clamp(28px,3vw,46px));height:clamp(34px,3.8vw,58px);width:3px;margin-left:-1.5px;background:var(--ink)}
+.rail img{position:relative;width:100%;max-height:44svh;object-fit:contain;object-position:top;filter:drop-shadow(0 16px 16px #00000038)}
+.steps{list-style:none;display:grid;gap:clamp(20px,3vw,48px)}
+.steps p{margin-top:8px;opacity:.86}
+
+#capsules{--c:var(--blush)}
+.caps{display:grid;gap:clamp(14px,1.6vw,26px)}
+.caps figure{background:#fff;border-radius:clamp(28px,3vw,48px);padding:clamp(20px,2vw,32px)}
+.caps .board{aspect-ratio:1/1;margin-bottom:20px}
+
+#money{--c:#fff}
+.price{display:grid;gap:clamp(12px,1.2vw,20px)}
+.price div{border-radius:clamp(28px,3vw,48px);padding:clamp(24px,2.6vw,44px);display:flex;flex-direction:column;gap:14px}
+.price b{font:400 clamp(64px,8.6vw,140px)/.9 MD,Helvetica;letter-spacing:-.06em}
+
+#market{--c:var(--lilac)}
+.nums{display:grid}
+.nums div{display:grid;gap:4px clamp(20px,4vw,72px);padding:clamp(16px,1.8vw,28px) 0;border-top:2px solid var(--ink)}
+.nums b{font:400 clamp(52px,7.6vw,124px)/.95 MD,Helvetica;letter-spacing:-.055em;white-space:nowrap}
+.nums p{align-self:center}
+a{color:inherit;text-underline-offset:.2em}
+
+#ask{--c:var(--lime)}
+#ask h2 span{display:block;font-size:1.75em;line-height:.9;letter-spacing:-.065em;white-space:nowrap}
+.bar{display:flex;height:clamp(64px,9vw,140px);border-radius:clamp(18px,2vw,32px);overflow:hidden}
+.bar i{display:block}
+.split{display:grid;gap:14px clamp(16px,2vw,32px);grid-template-columns:repeat(2,1fr)}
+.split b{display:flex;align-items:center;gap:10px;font:400 clamp(26px,2.6vw,42px)/1.1 MD,Helvetica;letter-spacing:-.03em}
+.split b::before{content:"";width:.6em;height:.6em;border-radius:50%;background:var(--d)}
+.todo{list-style:none;display:grid;gap:0 clamp(24px,4vw,64px)}
+.todo li{padding:14px 0;border-top:2px solid var(--ink)}
+footer{position:relative;background:var(--ink);color:#fff;border-radius:var(--r) var(--r) 0 0;margin-top:calc(var(--r)*-1);padding:clamp(48px,6vw,96px) max(20px,5vw,calc(50vw - 750px)) 48px}
+footer .logo{width:min(60vw,320px);color:var(--lime);margin-bottom:36px}
+.people{display:flex;flex-wrap:wrap;gap:24px clamp(32px,6vw,96px);margin-bottom:clamp(32px,4vw,56px)}
+.people a{text-decoration:none;padding:4px 0}
+.people b{display:block;font:400 clamp(28px,3vw,48px)/1.15 MD,Helvetica;letter-spacing:-.03em;margin-bottom:4px}
+.people a:hover{color:var(--lime)}
+.rights{margin-bottom:12px}
+@media(min-width:900px){
+ .two{grid-template-columns:1fr 1fr}.two h2{font-size:clamp(43px,6.2vw,98px)}#shop .two{grid-template-columns:1.55fr 1fr}.row figure{width:min(20vw,310px)}
+ #start h1{max-width:none}
+ .end{display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(24px,4vw,64px);margin-bottom:clamp(40px,4vw,64px)}footer .end .logo{width:clamp(300px,24vw,380px);margin:0}
+ .people{flex-direction:column;flex-wrap:nowrap;justify-content:space-between;gap:20px;margin:0}.people a{padding:0;line-height:1}.people b{line-height:.8;margin-bottom:16px}
+ .scan{width:max(380px,min(100%,66svh))}
+ .open{display:grid;grid-template-columns:1.5fr 1fr;gap:5vw;align-items:end}.open .lead{margin:0}
+ #grid{grid-template-columns:repeat(20,1fr)}
+ .fact{grid-template-columns:auto auto 1fr;gap:5vw;align-items:end}
+ .steps,.caps{grid-template-columns:repeat(3,1fr)}
+ .price{grid-template-columns:1.35fr 1fr 1fr}
+ .nums div{grid-template-columns:minmax(0,1.1fr) 1fr}
+ .split{grid-template-columns:repeat(5,auto)}
+ .todo{grid-template-columns:1fr 1fr}
+}
+@media(min-width:640px) and (max-width:899px){.caps{grid-template-columns:repeat(3,1fr)}.caps h3{font-size:22px}}
+@media(max-width:899px){
+ .rail{grid-template-columns:repeat(4,1fr)}.rail div:nth-child(n+5){display:none}
+ .poster{align-self:start;aspect-ratio:1/1.2}.poster .logo{width:100%}
+ #start{align-content:space-between}
+ #works .row{justify-content:start}
+}
+@media(prefers-reduced-motion:no-preference){@supports(animation-timeline:view()){
+ @keyframes drift{from{translate:0 calc(var(--k,1)*44px)}to{translate:0 calc(var(--k,1)*-44px)}}
+ .poster .board img,.caps .board img{animation:drift linear both;animation-timeline:view()}
+}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<main>
+<section id="start">
+ <div class="poster"><svg class="logo" viewBox="0 0 127 84" role="img" aria-label="TAILOR"><path d="M20.4301 0.744839V5.85234H13.6201V82.4648H6.81005V5.85234H5.37634e-05V0.744839H20.4301ZM43.4138 82.4648H36.6038L35.5397 64.8014H30.8047L29.7938 82.4648H22.9838L29.7938 0.744839H36.6038L43.4138 82.4648ZM35.1673 59.2683L33.1988 17.7698L31.1771 59.2683H35.1673ZM56.1826 0.744839V82.4648H49.3726V0.744839H56.1826ZM70.6538 0.744839V77.3573H77.4638V82.4648H63.8438V0.744839H70.6538ZM101.299 74.8036C101.299 76.2933 101.015 77.5879 100.448 78.6874C99.9155 79.7515 99.1884 80.6382 98.2662 81.3476C97.344 82.057 96.2977 82.5713 95.1272 82.8905C93.9568 83.2452 92.7508 83.4225 91.5094 83.4225C90.1971 83.4225 88.9025 83.2274 87.6256 82.8373C86.3487 82.4826 85.2137 81.9505 84.2206 81.2412C83.2275 80.4963 82.4117 79.5919 81.7733 78.5278C81.1703 77.4283 80.8688 76.1869 80.8688 74.8036V8.40609C80.8688 7.05828 81.1703 5.87007 81.7733 4.84148C82.4117 3.77742 83.2275 2.8907 84.2206 2.18132C85.2492 1.47195 86.4019 0.939917 87.6788 0.585229C88.9557 0.195073 90.2503 -4.76837e-06 91.5626 -4.76837e-06C92.804 -4.76837e-06 94.01 0.177339 95.1805 0.532026C96.3509 0.851245 97.3795 1.36554 98.2662 2.07492C99.1884 2.74882 99.9155 3.61781 100.448 4.68187C101.015 5.74593 101.299 6.98734 101.299 8.40609V74.8036ZM94.4888 8.40609C94.4888 7.20015 94.1873 6.3489 93.5844 5.85234C93.0169 5.32031 92.3429 5.05429 91.5626 5.05429C91.1015 5.05429 90.6404 5.14296 90.1794 5.32031C89.7183 5.46218 89.2926 5.69273 88.9025 6.01195C88.5478 6.2957 88.2463 6.65039 87.998 7.07601C87.7852 7.46617 87.6788 7.90953 87.6788 8.40609V74.8036C87.6788 75.3002 87.7852 75.7613 87.998 76.1869C88.2463 76.6125 88.5478 76.9672 88.9025 77.2509C89.2926 77.5347 89.7005 77.7652 90.1262 77.9426C90.5872 78.0844 91.0483 78.1554 91.5094 78.1554C92.2897 78.1554 92.9814 77.9071 93.5844 77.4105C94.1873 76.8785 94.4888 76.0095 94.4888 74.8036V8.40609ZM126.836 34.7948C126.836 36.4973 126.411 37.8097 125.559 38.7319C124.708 39.6541 123.431 40.3102 121.729 40.7004C123.431 41.1615 124.708 41.8531 125.559 42.7753C126.411 43.6975 126.836 45.0098 126.836 46.7123V82.4648H120.026V46.7123C120.026 45.8611 119.92 45.2049 119.707 44.7438C119.494 44.2827 119.175 43.9458 118.749 43.733C118.324 43.5202 117.792 43.396 117.153 43.3605C116.515 43.3251 115.77 43.3073 114.919 43.3073V82.4648H108.109V0.744839H115.77C118.076 0.744839 120.044 0.939917 121.676 1.33007C123.343 1.68476 124.62 2.34093 125.506 3.29859C126.393 4.22078 126.836 5.63953 126.836 7.55484V34.7948ZM120.026 9.25734C120.026 8.40609 119.92 7.74992 119.707 7.28882C119.494 6.82773 119.175 6.49078 118.749 6.27796C118.324 6.06515 117.792 5.94101 117.153 5.90554C116.515 5.87007 115.77 5.85234 114.919 5.85234V38.1998C115.77 38.1998 116.515 38.1821 117.153 38.1466C117.792 38.1112 118.324 37.987 118.749 37.7742C119.175 37.5614 119.494 37.2244 119.707 36.7634C119.92 36.3023 120.026 35.6461 120.026 34.7948V9.25734Z"/></svg><div class="board" data-b="hero"></div></div>
+ <div class="open"><h1>Весь ваш гардероб в телефоне</h1><p class="lead">Каждое утро TAILOR собирает образ из вещей, которые у вас уже есть.</p></div>
+</section>
+
+<section id="closet">
+ <h2>Шкаф полный, а надеть нечего</h2>
+ <div id="grid" role="img" aria-label="118 вещей, 31 из них показана серым"></div>
+ <div class="fact"><div><b>118</b>вещей в среднем шкафу</div><div><b>31</b>не надевали год и дольше</div><p class="note">Исследование WRAP, Великобритания, 2022 год. В среднем на одного взрослого.</p></div>
+</section>
+
+<section id="today">
+ <div class="two"><div><h2>Каждое утро готовый образ</h2><p class="lead">По погоде, по фигуре и по вашему вкусу. Замените вещь одним касанием, и приложение это запомнит.</p><button id="next">Другой образ</button></div>
+ <div class="board" id="look"></div></div>
+</section>
+
+<section id="camera">
+ <div class="two"><div><h2>Одно фото, и вещь уже в шкафу</h2><p class="lead">Камера сама убирает фон, узнаёт вещь, её цвет и материал. А с бирки читает состав и правила ухода.</p></div>
+ <div class="scan"><p><small>тип</small>свитер</p><p><small>цвет</small>бежевый, шерсть</p><figure><img src="img/w09.webp" width="734" height="673" alt="Бежевый свитер в рамке камеры TAILOR"></figure><p class="goes"><small>подходит к</small>13 вещам</p></div></div>
+</section>
+
+<section id="shop">
+ <div class="two"><div><h2>Стоит&nbsp;ли покупать? Видно ещё в магазине</h2><p class="lead">Наведите камеру на вещь, и TAILOR покажет, сколько новых образов она даст с вашей одеждой. Меньше случайных покупок, больше любимых.</p></div>
+ <div class="phone"><img src="img/s-shop.webp" width="786" height="1704" alt="Экран приложения: пиджак даёт 6 новых образов"></div></div>
+</section>
+
+<section id="works">
+ <div><h2>Прототип уже работает на iPhone</h2><p class="lead">Фотографии и мерки остаются в телефоне.</p></div>
+ <div class="row" tabindex="0" aria-label="Экраны приложения">
+ <figure><div class="phone"><img src="img/s-today.webp" width="786" height="1704" alt="Экран «Сегодня»"></div><figcaption>Образ на сегодня</figcaption></figure>
+ <figure><div class="phone"><img src="img/s-wardrobe.webp" width="786" height="1704" alt="Экран «Гардероб»"></div><figcaption>Весь гардероб</figcaption></figure>
+ <figure><div class="phone"><img src="img/s-item.webp" width="786" height="1704" alt="Экран вещи"></div><figcaption>История каждой вещи</figcaption></figure>
+ <figure><div class="phone"><img src="img/s-me.webp" width="786" height="1704" alt="Экран «Я»"></div><figcaption>Советы по фигуре</figcaption></figure>
+ </div>
+ <p class="note">На экранах и в презентации показан демогардероб.</p>
+</section>
+
+<section id="stylist">
+ <div class="rail"><div><img src="img/w31.webp" alt=""></div><div><img src="img/w05.webp" alt=""></div><div><img src="img/w30.webp" alt=""></div><div><img src="img/w27.webp" alt=""></div><div><img src="img/w02.webp" alt=""></div><div><img src="img/w32.webp" alt=""></div></div>
+ <div><span class="plan">В планах</span><h2>Стилист приедет к вам домой</h2></div>
+ <ul class="steps"><li><h3>Разберёт гардероб</h3><p>Вместе с вами решит, что оставить, что с чем носить и чего не хватает.</p></li><li><h3>Снимет каждую вещь</h3><p>Команда сделает идеальные фото, и в приложении одежда будет выглядеть безупречно.</p></li><li><h3>Соберёт капсулы</h3><p>Готовые сочетания под вашу жизнь останутся в приложении.</p></li></ul>
+</section>
+
+<section id="capsules">
+ <div><span class="plan">В планах</span><h2>Капсулы от дизайнера всегда под рукой</h2></div>
+ <div class="caps"><figure><div class="board" data-b="work"></div><figcaption><h3>Рабочая неделя</h3></figcaption></figure><figure><div class="board" data-b="trip"></div><figcaption><h3>Командировка</h3></figcaption></figure><figure><div class="board" data-b="rest"></div><figcaption><h3>Выходные</h3></figcaption></figure></div>
+</section>
+
+<section id="money">
+ <div><span class="plan">В планах</span><h2>Как мы будем зарабатывать</h2></div>
+ <div class="price"><div style="background:var(--lime)"><h3>Подписка</h3><b>20 $</b><p>в месяц, около 9 300 ₸. Образы на каждый день и капсулы от дизайнера.</p></div><div style="background:var(--blue);color:#fff"><h3>Стилист на дом</h3><p>Отдельная услуга за дополнительную плату: разбор, съёмка и личные капсулы.</p></div><div style="background:var(--sky)"><h3>Магазины-партнёры</h3><p>Вещи, которых не хватает в гардеробе, можно будет купить прямо из приложения.</p></div></div>
+</section>
+
+<section id="market">
+ <h2>В цифровой гардероб уже инвестируют</h2>
+ <div class="nums"><div><b>1,8 трлн $</b><p>мировой рынок одежды и обуви в 2025 году. <a href="https://www.euromonitor.com/newsroom/press-releases/march-2026/sportswear-outpaces-apparel-market">Euromonitor</a></p></div><div><b>20 млн $</b><p>привлекло приложение Alta в октябре 2026 года. <a href="https://fortune.com/2026/10/22/alta-ai-fashion-app-series-a-20-million-forerunner-rent-the-runway/">Fortune</a></p></div><div><b>10 млн</b><p>пользователей у приложения Whering. В июле 2026 года в него вложили 7 млн $, среди инвесторов фонды eBay и Google. <a href="https://tech.eu/2026/07/07/whering-lands-7m-as-digital-wardrobe-platform-reaches-10m-users/">Tech.eu</a></p></div></div>
+ <h3>Наша ставка: приложение и живой стилист вместе.</h3>
+</section>
+
+<section id="ask">
+ <h2>Привлекаем <span>115 млн ₸</span></h2>
+ <div><p class="lead" style="margin-top:0">Около 250 000 $ на 12 месяцев работы. Команда: основатель, дизайнер и продюсер.</p></div>
+ <div><div class="bar" aria-hidden="true"><i style="width:42%;background:var(--ink)"></i><i style="width:26%;background:var(--blue)"></i><i style="width:9%;background:var(--orange)"></i><i style="width:8%;background:var(--lilac)"></i><i style="width:15%;background:#fff"></i></div></div>
+ <div class="split"><div style="--d:var(--ink)"><b>42%</b>команда</div><div style="--d:var(--blue)"><b>26%</b>продукт и сервер</div><div style="--d:var(--orange)"><b>9%</b>пилот со стилистом</div><div style="--d:var(--lilac)"><b>8%</b>запуск и юристы</div><div style="--d:#fff"><b>15%</b>резерв</div></div>
+ <div><h3 style="margin-bottom:20px">Что будет готово за год</h3><ul class="todo"><li>Выпуск в App Store и подписка</li><li>Сервер: гардероб не потеряется вместе с телефоном</li><li>«Идеальное фото»: ИИ разгладит вещь на снимке</li><li>30 выездов стилиста на дом, первый пилот</li><li>Капсулы от дизайнера в приложении</li><li>Ещё более точное распознавание одежды</li></ul></div>
+</section>
+</main>
+<footer><div class="end"><svg class="logo" viewBox="0 0 127 84" role="img" aria-label="TAILOR"><path d="M20.4301 0.744839V5.85234H13.6201V82.4648H6.81005V5.85234H5.37634e-05V0.744839H20.4301ZM43.4138 82.4648H36.6038L35.5397 64.8014H30.8047L29.7938 82.4648H22.9838L29.7938 0.744839H36.6038L43.4138 82.4648ZM35.1673 59.2683L33.1988 17.7698L31.1771 59.2683H35.1673ZM56.1826 0.744839V82.4648H49.3726V0.744839H56.1826ZM70.6538 0.744839V77.3573H77.4638V82.4648H63.8438V0.744839H70.6538ZM101.299 74.8036C101.299 76.2933 101.015 77.5879 100.448 78.6874C99.9155 79.7515 99.1884 80.6382 98.2662 81.3476C97.344 82.057 96.2977 82.5713 95.1272 82.8905C93.9568 83.2452 92.7508 83.4225 91.5094 83.4225C90.1971 83.4225 88.9025 83.2274 87.6256 82.8373C86.3487 82.4826 85.2137 81.9505 84.2206 81.2412C83.2275 80.4963 82.4117 79.5919 81.7733 78.5278C81.1703 77.4283 80.8688 76.1869 80.8688 74.8036V8.40609C80.8688 7.05828 81.1703 5.87007 81.7733 4.84148C82.4117 3.77742 83.2275 2.8907 84.2206 2.18132C85.2492 1.47195 86.4019 0.939917 87.6788 0.585229C88.9557 0.195073 90.2503 -4.76837e-06 91.5626 -4.76837e-06C92.804 -4.76837e-06 94.01 0.177339 95.1805 0.532026C96.3509 0.851245 97.3795 1.36554 98.2662 2.07492C99.1884 2.74882 99.9155 3.61781 100.448 4.68187C101.015 5.74593 101.299 6.98734 101.299 8.40609V74.8036ZM94.4888 8.40609C94.4888 7.20015 94.1873 6.3489 93.5844 5.85234C93.0169 5.32031 92.3429 5.05429 91.5626 5.05429C91.1015 5.05429 90.6404 5.14296 90.1794 5.32031C89.7183 5.46218 89.2926 5.69273 88.9025 6.01195C88.5478 6.2957 88.2463 6.65039 87.998 7.07601C87.7852 7.46617 87.6788 7.90953 87.6788 8.40609V74.8036C87.6788 75.3002 87.7852 75.7613 87.998 76.1869C88.2463 76.6125 88.5478 76.9672 88.9025 77.2509C89.2926 77.5347 89.7005 77.7652 90.1262 77.9426C90.5872 78.0844 91.0483 78.1554 91.5094 78.1554C92.2897 78.1554 92.9814 77.9071 93.5844 77.4105C94.1873 76.8785 94.4888 76.0095 94.4888 74.8036V8.40609ZM126.836 34.7948C126.836 36.4973 126.411 37.8097 125.559 38.7319C124.708 39.6541 123.431 40.3102 121.729 40.7004C123.431 41.1615 124.708 41.8531 125.559 42.7753C126.411 43.6975 126.836 45.0098 126.836 46.7123V82.4648H120.026V46.7123C120.026 45.8611 119.92 45.2049 119.707 44.7438C119.494 44.2827 119.175 43.9458 118.749 43.733C118.324 43.5202 117.792 43.396 117.153 43.3605C116.515 43.3251 115.77 43.3073 114.919 43.3073V82.4648H108.109V0.744839H115.77C118.076 0.744839 120.044 0.939917 121.676 1.33007C123.343 1.68476 124.62 2.34093 125.506 3.29859C126.393 4.22078 126.836 5.63953 126.836 7.55484V34.7948ZM120.026 9.25734C120.026 8.40609 119.92 7.74992 119.707 7.28882C119.494 6.82773 119.175 6.49078 118.749 6.27796C118.324 6.06515 117.792 5.94101 117.153 5.90554C116.515 5.87007 115.77 5.85234 114.919 5.85234V38.1998C115.77 38.1998 116.515 38.1821 117.153 38.1466C117.792 38.1112 118.324 37.987 118.749 37.7742C119.175 37.5614 119.494 37.2244 119.707 36.7634C119.92 36.3023 120.026 35.6461 120.026 34.7948V9.25734Z"/></svg><div class="people"><a href="https://wa.me/77066990019" target="_blank" rel="noopener"><b>Sean Omen</b>+7 706 699 00 19, WhatsApp</a><a href="https://wa.me/77066600099" target="_blank" rel="noopener"><b>Aidos Amantayev</b>+7 706 660 00 99, WhatsApp</a></div></div><p class="rights">© 2026 TAILOR. Все права защищены.</p><p class="note">Источники: WRAP, 2022; Euromonitor, март 2026; Tech.eu, июль 2026; Fortune, октябрь 2026. Курс Национального банка РК на 24 декабря 2026 года: 461,66 ₸ за 1 $. Изображения одежды созданы с помощью ИИ.</p></footer>
+<script>{
+const $=s=>document.querySelector(s);
+// [piece, left %, top %, width %, turn, drift]
+const B={
+ hero:[['w31',0,12,25,-7,.8],['w30',73,20,28,7,-.7],['m15',19,53,17,5,-.5],['w39',68,72,10,10,1]],
+ heroS:[['w31',-3,30,44,-7,.5],['w30',50,36,50,6,-.4],['m15',22,57,46,-3,.4],['w39',70,66,22,10,.6],['w45',-2,77,32,-6,.3]],
+ work:[['w05',4,2,42,-4,.3],['w30',48,6,46,5,-.3],['w17',12,46,26,2,.2],['w21',42,50,28,-3,-.2],['w39',74,62,20,6,.4]],
+ trip:[['m07',3,2,44,-4,.3],['m32',48,4,46,4,-.3],['m24',14,48,22,2,.2],['m45',44,48,48,-4,-.2],['m42',52,78,14,8,.4]],
+ rest:[['w02',2,4,46,-5,.3],['w35',49,5,47,4,-.3],['w15',10,46,28,2,.2],['w45',46,50,38,0,-.2],['w37',66,72,20,8,.4]]};
+const L=[
+ ['#DBBBF7',[['w09',2,0,50,-2],['w35',50,6,48,3],['w15',12,45,34,0],['w45',56,52,34,0],['w39',62,76,18,4]]],
+ ['#E0F47E',[['m14',2,0,50,-2],['m31',50,0,43,2],['m06',14,46,27,0],['m45',54,52,38,0],['m41',62,79,17,4]]],
+ ['#BFE0F7',[['w05',2,1,50,-2],['w31',52,0,42,2],['w17',14,42,31,0],['w45',56,56,34,0],['w39',62,79,18,4]]],
+ ['#F8D3C5',[['m07',2,0,50,-2],['m35',50,4,48,3],['m19',14,46,27,0],['m39',58,58,24,4]]]];
+const put=(el,a)=>el.innerHTML=a.map(([n,x,y,w,r,k])=>`<img src="img/${n}.webp" alt="" style="left:${x}%;top:${y}%;width:${w}%;rotate:${r}deg;--k:${k||0}">`).join('');
+document.querySelectorAll('[data-b]').forEach(e=>put(e,B[e.dataset.b]));
+const small=matchMedia('(max-width:899px)'),hero=()=>put($('[data-b=hero]'),small.matches?B.heroS:B.hero);hero();small.onchange=hero;
+let i=0;const show=()=>{put($('#look'),L[i][1]);$('#today').style.setProperty('--c',L[i][0])};show();
+$('#next').onclick=()=>{i=(i+1)%L.length;show();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)$('#look').querySelectorAll('img').forEach((e,n)=>e.animate([{transform:'translateY(40px) scale(.86)'},{transform:'none'}],{duration:420,delay:n*35,fill:'backwards',easing:'cubic-bezier(.2,.9,.3,1.2)'}))};
+const off=new Set(Array.from({length:31},(_,n)=>(n*61+7)%118));
+$('#grid').innerHTML=Array.from({length:118},(_,n)=>{const k=(n*7+(n/50|0)*3)%50;return `<i style="background-position:${k%10/9*100}% ${(k/10|0)/4*100}%" class="${off.has(n)?'off':''}"></i>`}).join('');
+// arrows, space and page keys move between sections like slides
+const S=[...document.querySelectorAll('section'),$('footer')];
+addEventListener('keydown',e=>{if((e.key===' '&&e.target.closest('button,a'))||(/^Arrow/.test(e.key)&&e.target.closest('.row'))||e.metaKey||e.ctrlKey||e.altKey)return;
+ const d={ArrowRight:1,PageDown:1,' ':e.shiftKey?-1:1,ArrowLeft:-1,PageUp:-1}[e.key];if(!d)return;e.preventDefault();
+ const at=S.map(s=>s.getBoundingClientRect().top),n=d>0?at.findIndex(t=>t>8):at.findLastIndex(t=>t<-8);
+ if(n>=0)S[n].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+}</script>
+</body></html>
