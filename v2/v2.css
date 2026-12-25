@@ -111,12 +111,10 @@ html.nav-bars, .nav-bars body { background: var(--surface-high); }
 .nav a { transition: color .2s, filter .4s ease, opacity .4s ease; }
 .nav-pages { display: flex; flex-direction: column; }
 .nav-page { display: flex; align-items: center; min-height: 56px; font-size: clamp(40px, 3.4vw, 56px); line-height: 1.15; font-weight: 600; letter-spacing: -.03em; }
-.nav-page::before { content: ""; width: 0; height: 3px; border-radius: 2px; background: currentColor; transition: width .4s var(--m-emph), margin .4s var(--m-emph); }
 .nav-page[aria-current] { color: var(--hot); }
 .nav-rule { height: 1px; margin: 28px 0 16px; background: var(--line); }
 .nav-links { display: flex; flex-direction: column; align-items: flex-start; }
 .nav-link { display: flex; align-items: center; min-height: 48px; font-size: clamp(20px, 1.7vw, 28px); line-height: 1.3; font-weight: 600; letter-spacing: -.02em; }
-.nav-link::before { content: ""; width: 0; height: 2px; border-radius: 1px; background: currentColor; transition: width .4s var(--m-emph), margin .4s var(--m-emph); }
 .nav-foot { margin-top: auto; padding-top: 48px; display: flex; flex-direction: column; gap: 14px; }
 .nav-prefs { display: flex; align-items: center; justify-content: space-between; }
 .nav-lang { display: flex; margin-left: -14px; }
@@ -152,7 +150,6 @@ html.nav-bars, .nav-bars body { background: var(--surface-high); }
 @media (hover: hover) and (pointer: fine) {
   .focus-group:has(a:hover) a:not(:hover) { filter: blur(2px); opacity: .3; }
   .nav-page:hover, .nav-link:hover, .nav-lang a:hover, .sub .roll:hover { color: var(--hot); }
-  .nav-page:hover::before, .nav-link:hover::before { width: .5em; margin-right: .22em; }
 }
 
 /* ---------- home: statement ---------- */
@@ -238,6 +235,14 @@ html:not(.js) .lead h1 { opacity: 0; animation: show-failsafe 0s 4s forwards; }
 .proj-credits { row-gap: 8px; }
 .credit-links { row-gap: 4px; }
 .exp-row { font-size: var(--t-value); line-height: 1.3; font-weight: 600; letter-spacing: -.02em; }
+/* "open to new projects": a slow glow behind the letters, the accent when pointed at */
+.exp-open > div { transition: color .25s; animation: glow 3.2s ease-in-out infinite; }
+@keyframes glow {
+  0%, 100% { text-shadow: 0 0 22px transparent; }
+  50% { text-shadow: 0 0 22px color-mix(in srgb, var(--hot) 85%, transparent); }
+}
+.exp-open:active > div, .exp-open:focus-visible > div { color: var(--hot); filter: none; }
+@media (hover: hover) and (pointer: fine) { .exp-open:hover > div { color: var(--hot); filter: none; } }
 .proj-meta.is-lead { margin-bottom: 0; }
 /* the project's name opens the page, level with the first picture */
 .proj-meta.is-lead .proj-field:nth-child(3) { grid-column: 1 / -1; order: -1; margin-top: -.06em; }
@@ -311,5 +316,6 @@ dd > .orig { font-size: var(--t-label); font-weight: 500; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .exp-open > div { animation: none; text-shadow: 0 0 14px color-mix(in srgb, var(--hot) 45%, transparent); }
   .nav-item { transform: none; }
 }
