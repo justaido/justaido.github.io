@@ -50,8 +50,9 @@
   --rest: .5;
   --scrim: 0;
 }
-html { background: var(--surface-high); }
-body { background: var(--surface-high); font-family: "Salawat", "Medeo Sans", Helvetica, Arial, sans-serif; }
+/* Safari paints its own bars with this colour, so it is the page's, not the menu's */
+html { background: var(--paper); }
+body { background: var(--paper); font-family: "Salawat", "Medeo Sans", Helvetica, Arial, sans-serif; }
 ::selection { background: var(--hot); color: var(--paper); }
 :focus-visible { outline: 2px solid var(--hot); outline-offset: 4px; border-radius: 4px; }
 
@@ -76,15 +77,25 @@ body { background: var(--surface-high); font-family: "Salawat", "Medeo Sans", He
 .pill-label { display: grid; grid-template-columns: 1fr; transition: grid-template-columns .5s var(--m-emph), opacity .2s, margin .5s var(--m-emph); margin-right: 8px; }
 .pill-label > span { overflow: hidden; white-space: nowrap; }
 .pill-icon { position: relative; width: 16px; height: 16px; flex: none; transition: transform .5s var(--m-emph); }
-.pill-icon::before, .pill-icon::after { content: ""; position: absolute; left: 1px; right: 1px; top: 7px; height: 2px; border-radius: 1px; background: currentColor; }
-.pill-icon::after { transform: rotate(90deg); }
+/* two lines; in the open menu they cross */
+.pill-icon::before, .pill-icon::after { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 2px; border-radius: 1px; background: currentColor; transform: translateY(-3.5px); transition: transform .5s var(--m-emph); }
+.pill-icon::after { transform: translateY(3.5px); }
 .nav-open .pill { padding: 0 16px; background: var(--hot); color: var(--on-hot); }
 .pill-small .pill { padding: 0 16px; }
 .pill-small .pill-label, .nav-open .pill-label { grid-template-columns: 0fr; opacity: 0; margin-right: 0; }
-.nav-open .pill-icon { transform: rotate(135deg); }
+.nav-open .pill-icon::before { transform: rotate(45deg); }
+.nav-open .pill-icon::after { transform: rotate(-45deg); }
+/* phones: the button is always the symbol alone */
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
+  .pill { padding: 0 14px; }
+  .nav-open .pill, .pill-small .pill { padding: 0 14px; }
+  .pill-label { display: none; }
+  .pill-icon { width: 20px; }
+}
 @media (hover: hover) and (pointer: fine) { .pill:hover { background: var(--hot); color: var(--on-hot); } }
 
 /* ---------- menu: sits under the page, the page slides off it ---------- */
+html.nav-bars, .nav-bars body { background: var(--surface-high); }
 .nav {
   position: fixed; z-index: 0; inset: 0 0 0 auto; width: var(--panel-w);
   display: flex; flex-direction: column;
@@ -93,6 +104,8 @@ body { background: var(--surface-high); font-family: "Salawat", "Medeo Sans", He
   color: var(--ink); visibility: hidden;
 }
 .nav.is-on { visibility: visible; }
+.nav:not(.is-on)::before { display: none; }
+.nav::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--surface-high); }
 .nav-item { opacity: 0; transform: translateX(-40px); transition: opacity .2s var(--m-out), transform .3s var(--m-out); }
 .nav-open .nav-item { opacity: 1; transform: none; transition: opacity .5s var(--m-in), transform .6s var(--m-in); transition-delay: calc(80ms + var(--i) * 35ms); }
 .nav a { transition: color .2s, filter .4s ease, opacity .4s ease; }
@@ -138,7 +151,7 @@ body { background: var(--surface-high); font-family: "Salawat", "Medeo Sans", He
 /* the current site's focus effect: point at one, the others blur away */
 @media (hover: hover) and (pointer: fine) {
   .focus-group:has(a:hover) a:not(:hover) { filter: blur(2px); opacity: .3; }
-  .nav-page:hover, .nav-link:hover, .nav-lang a:hover, .sub .roll:hover, .home-link:hover { color: var(--hot); }
+  .nav-page:hover, .nav-link:hover, .nav-lang a:hover, .sub .roll:hover { color: var(--hot); }
   .nav-page:hover::before, .nav-link:hover::before { width: .5em; margin-right: .22em; }
 }
 
@@ -178,19 +191,19 @@ html:not(.js) .lead h1 { opacity: 0; animation: show-failsafe 0s 4s forwards; }
 .work { position: relative; }
 .stage {
   position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
-  display: grid; grid-template-columns: minmax(0, 1fr) var(--card-w); grid-template-rows: 1fr auto auto 1fr; align-items: center;
+  display: grid; grid-template-columns: minmax(0, 1fr) var(--card-w); align-items: center;
   column-gap: clamp(32px, 4vw, 72px); padding: 0 var(--pad);
   --card-w: min(36vw, 90vh);
 }
 .names ul { margin: 0; padding: 0; list-style: none; }
-.names { position: relative; grid-area: 2 / 1; --fs: min(4.2vw, 8.4vh); font-size: var(--fs); line-height: 1.04; font-weight: 600; letter-spacing: -.04em; }
+.names { position: relative; grid-area: 1 / 1; --fs: min(4.2vw, 8.4vh); font-size: var(--fs); line-height: 1.04; font-weight: 600; letter-spacing: -.04em; }
 .name { display: block; width: fit-content; max-width: 100%; padding: .055em 0 .055em 1.12em; color: var(--ink); opacity: var(--rest); text-wrap: balance; transition: filter .4s ease, color .25s ease; }
 .name[aria-current] { color: var(--hot); }
 .name:focus-visible { outline-offset: -2px; }
 .arrow { position: absolute; left: 0; top: 0; width: .8em; height: .8em; pointer-events: none; color: var(--hot); }
 .arrow svg { display: block; width: 100%; height: 100%; }
 
-.reel { position: relative; grid-area: 1 / 2 / -1 / 3; align-self: stretch; perspective: 1300px; }
+.reel { position: relative; grid-area: 1 / 2; align-self: stretch; perspective: 1300px; }
 .card {
   position: absolute; left: 0; top: 50%; width: 100%; height: var(--card-h, 280px); margin-top: calc(var(--card-h, 280px) / -2);
   border-radius: var(--r-m); overflow: hidden; background: var(--surface-high);
@@ -203,14 +216,14 @@ html:not(.js) .lead h1 { opacity: 0; animation: show-failsafe 0s 4s forwards; }
 .card.is-playing video { opacity: 1; }
 .blurred { filter: blur(3px); }
 
-.caption { grid-area: 3 / 1; margin-top: clamp(20px, 3.4vh, 40px); display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: var(--t-value); line-height: 1.3; font-weight: 600; letter-spacing: -.02em; pointer-events: none; }
-.caption-text { padding-left: calc(min(4.2vw, 8.4vh) * 1.12); transition: opacity .15s; }
+/* client and years: under the deck, on its left edge */
+.caption { position: absolute; right: var(--pad); width: var(--card-w); top: calc(50% + var(--card-h, 280px) * .78 + 12px); display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: var(--t-value); line-height: 1.3; font-weight: 600; letter-spacing: -.02em; pointer-events: none; }
+.caption-text { transition: opacity .15s; }
 .caption-text span { color: var(--dim); }
 .caption-text.is-out { opacity: 0; }
 .open { display: none; }
 
 /* ---------- project and about pages: the current layout, on the dark surface ---------- */
-.home-link { position: absolute; z-index: 5; top: var(--top); left: var(--pad); display: flex; align-items: center; min-height: 48px; font-size: 16px; line-height: 24px; }
 .sub { padding-top: calc(var(--top) + 72px); }
 .proj-main { padding-top: 0; }
 .proj-info { align-self: start; bottom: auto; top: var(--stick, 112px); }
@@ -263,7 +276,7 @@ dd > .orig { font-size: var(--t-label); font-weight: 500; }
   .names { grid-area: 2 / 1; --fs: min(7.2vw, 3.85vh); --fs: min(7.2vw, 3.85svh); line-height: 1.06; }
   .name { padding: .1em 0 .1em .98em; }
   .arrow { width: .72em; height: .72em; }
-  .caption { grid-area: 3 / 1; margin: 0; font-size: 17px; line-height: 22px; pointer-events: auto; }
+  .caption { position: static; width: auto; grid-area: 3 / 1; font-size: 17px; line-height: 22px; pointer-events: auto; }
   .caption-text { padding-left: 0; }
   .caption-text span { display: block; }
   .open { position: relative; display: flex; align-items: center; flex: none; height: 48px; padding: 0 20px; border-radius: 24px; overflow: hidden; background: var(--surface-high); color: var(--ink); font-size: 16px; }
@@ -276,7 +289,7 @@ dd > .orig { font-size: var(--t-label); font-weight: 500; }
 }
 @media (max-height: 480px) and (min-aspect-ratio: 1/1) {
   .names { --fs: 7.4vh; }
-  .caption { margin-top: 10px; font-size: 16px; }
+  .caption { font-size: 16px; }
 }
 @media (max-width: 767px) {
   :root { --pad: 20px; --panel-w: calc(100vw - 56px); }
