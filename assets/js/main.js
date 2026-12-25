@@ -325,16 +325,20 @@ function initTransitions() {
   const cover = document.createElement("div");
   cover.className = "page-cover";
   $(".page-shell").after(cover);
+  // Safari keeps painting its bars in the colour of the last full-screen fixed element until that
+  // element is gone, so the cover leaves the layout as soon as it has faded
+  cover.hidden = !g;
   if (!g) return;
-  g.fromTo(cover, { opacity: 1 }, { opacity: 0, duration: .5, ease: "power2.out" });
+  g.fromTo(cover, { opacity: 1 }, { opacity: 0, duration: .5, ease: "power2.out", onComplete: () => { cover.hidden = true; } });
   document.addEventListener("click", e => {
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = e.target.closest("a[href]");
     if (!a || (a.target && a.target !== "_self") || a.origin !== location.origin || a.pathname === location.pathname || a.getAttribute("href") === "#") return;
     e.preventDefault();
-    g.to(cover, { opacity: 1, duration: .3, ease: "power2.in", onComplete: () => location.assign(a.href) });
+    cover.hidden = false;
+    g.to(cover, { opacity: 1, duration: .3, overwrite: true, ease: "power2.in", onComplete: () => location.assign(a.href) });
   });
-  addEventListener("pageshow", e => { if (e.persisted) g.set(cover, { opacity: 0 }); });
+  addEventListener("pageshow", e => { if (e.persisted) { g.set(cover, { opacity: 0 }); cover.hidden = true; } });
 }
 
 /* ---------- initClock ---------- */
