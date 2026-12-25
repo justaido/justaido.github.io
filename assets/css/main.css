@@ -101,7 +101,7 @@ html.nav-bars, .nav-bars body { background: var(--surface-high); }
   display: flex; flex-direction: column;
   padding: max(calc(var(--top) + 80px), 13vh) var(--pad) calc(28px + env(safe-area-inset-bottom)) 40px;
   overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
-  color: var(--ink); visibility: hidden;
+  color: var(--ink); background: var(--surface-high); visibility: hidden;
 }
 .nav.is-on { visibility: visible; }
 .nav:not(.is-on)::before { display: none; }
