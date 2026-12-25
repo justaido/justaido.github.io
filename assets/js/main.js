@@ -1,10 +1,11 @@
 /* ==========================================================================
-   Portfolio v2 — menu, home list and carousel, project pages.
-   Sections marked "as on the current site" are copied from /assets/js/site.js.
-   Needs GSAP and Lenis from /assets/js/vendor.
+   Menu, home list and carousel, project pages, 404.
+   Needs GSAP from /assets/js/vendor. Scrolling is the browser's own, nothing smooths it.
    ========================================================================== */
-const LANG = document.documentElement.lang;
-const BASE = LANG === "ru" ? "/v2/" : `/v2/${LANG}/`;
+const IS_404 = document.body.classList.contains("page-404");
+// the one 404.html serves every language, so there the address decides
+const LANG = IS_404 ? location.pathname.match(/^\/(kk|en)(\/|$)/)?.[1] ?? "ru" : document.documentElement.lang;
+const BASE = LANG === "ru" ? "/" : `/${LANG}/`;
 const UI = {
   kk: { label: "KZ", work: "Жұмыстар", about: "Мен туралы", menu: "Мәзір", close: "Мәзірді жабу", dark: "Қараңғы режим", frame: "Кадр", city: "Алматы" },
   ru: { label: "RU", work: "Работы", about: "Обо мне", menu: "Меню", close: "Закрыть меню", dark: "Тёмная тема", frame: "Кадр", city: "Алматы" },
@@ -26,6 +27,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const glide = reduceMotion ? "auto" : "smooth";  // only for jumps the page makes itself
 const isMobile = () => innerWidth < 768;
 const G = () => (!reduceMotion && window.gsap) || null;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -35,7 +37,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 function initNav() {
   const shell = $(".page-shell"), root = document.documentElement;
   const here = location.pathname;
-  const rest = here.replace(/^\/v2\/(?:(?:kk|en)\/)?/, "");
+  const rest = IS_404 ? "" : here.replace(/^\/(?:(?:kk|en)\/)?/, "");
   let i = 0;
   const item = () => `style="--i:${i++}"`;
   const pages = [[T.work, BASE], [T.about, `${BASE}about/`]];
@@ -49,7 +51,7 @@ function initNav() {
     <div class="nav-rule nav-item" ${item()}></div>
     <div class="nav-links focus-group">${SITE.links.map(l => `<div class="nav-item" ${item()}><a class="nav-link" href="${l.href}" ${l.attrs}>${l.label}</a></div>`).join("")}</div>
     <div class="nav-foot">
-      <div class="nav-prefs nav-item" ${item()}><div class="nav-lang focus-group">${Object.entries(UI).map(([code, u]) => `<a href="/v2/${code === "ru" ? "" : code + "/"}${rest}" lang="${code}" hreflang="${code}"${code === LANG ? ' aria-current="true"' : ""}>${u.label}</a>`).join("")}</div>
+      <div class="nav-prefs nav-item" ${item()}><div class="nav-lang focus-group">${Object.entries(UI).map(([code, u]) => `<a href="/${code === "ru" ? "" : code + "/"}${rest}" lang="${code}" hreflang="${code}"${code === LANG ? ' aria-current="true"' : ""}>${u.label}</a>`).join("")}</div>
         <button class="theme" type="button" role="switch" aria-label="${T.dark}"><span class="theme-thumb"><svg viewBox="0 0 24 24"><mask id="bite"><rect width="24" height="24" fill="#fff"/><circle class="bite" cx="16.5" cy="8" r="7.4" fill="#000"/></mask><circle class="disc" cx="12" cy="12" r="9" fill="currentColor" mask="url(#bite)"/><g class="rays" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M12 1.8v2.6" transform="rotate(${a} 12 12)"/>`).join("")}</g></svg></span></button></div>
       <div class="nav-time nav-item" ${item()}><span>${T.city}</span><span class="panel-light is-on"></span><span data-clock></span></div>
       <div class="nav-credit nav-item" ${item()}>${SITE.copyright}</div>
@@ -73,7 +75,7 @@ function initNav() {
   theme.addEventListener("click", () => {
     const next = saved.theme === "light" ? "dark" : "light";
     const apply = () => { window.setTheme(next); bars(); mark(); dispatchEvent(new Event("themechange")); };
-    try { localStorage.setItem("v2-theme", next); } catch (_) { /* storage blocked: the choice lasts for this page */ }
+    try { localStorage.setItem("theme", next); } catch (_) { /* storage blocked: the choice lasts for this page */ }
     document.startViewTransition && !reduceMotion ? document.startViewTransition(apply) : apply();
   });
 
@@ -102,7 +104,6 @@ function initNav() {
     root.classList.toggle("nav-open", open);
     shell.inert = open;
     if (open) { nav.classList.add("is-on"); bars(); }
-    if (window.__lenis) open ? window.__lenis.stop() : window.__lenis.start();
     root.style.overflow = open ? "hidden" : "";
     anim && anim.kill();
     const g = G();
@@ -123,7 +124,7 @@ function initNav() {
     if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
     toggle(false);
-    window.__lenis ? window.__lenis.scrollTo(0, { duration: 1.2 }) : scrollTo({ top: 0 });
+    scrollTo({ top: 0, behavior: glide });
   });
 }
 
@@ -149,7 +150,6 @@ function initWork() {
     const fs = parseFloat(getComputedStyle(names[0].parentElement.parentElement).fontSize);
     rows = names.map(a => a.parentElement.offsetTop + parseFloat(getComputedStyle(a).paddingTop) + fs * .53);
     drawn = -1;
-    window.__lenis && window.__lenis.resize(); // the page just changed height
   };
   const span = () => work.offsetHeight - stage.offsetHeight;
   // each project holds still for a moment before the next one comes
@@ -158,8 +158,7 @@ function initWork() {
   const topOf = i => Math.round(work.offsetTop + span() * i / (n - 1));
   const pinned = () => scrollY >= work.offsetTop - 1 && scrollY <= work.offsetTop + span() + 1;
   const goTo = i => {
-    const top = topOf(i);
-    window.__lenis ? window.__lenis.scrollTo(top, { duration: .9 }) : scrollTo({ top });
+    scrollTo({ top: topOf(i), behavior: glide });
   };
 
   // The deck: the next projects wait under the front card and look out from below it. The deeper a card
@@ -237,8 +236,8 @@ function initWork() {
     const t = fromScroll();
     // at rest there is always exactly one project in the middle
     target = hover >= 0 ? hover : resting ? Math.round(t) : t;
-    // Lenis already smooths the scroll, so the stage follows it closely; a jump to a name is softer
-    pos = reduceMotion ? target : lerp(target, pos, Math.exp(-dt * (resting ? 10 : 22)));
+    // the stage follows the scroll closely, rounding off the steps of a mouse wheel; a jump to a name is softer
+    pos = reduceMotion ? target : lerp(target, pos, Math.exp(-dt * (resting ? 10 : 18)));
     if (Math.abs(target - pos) < .0008) pos = target;
     if (pos !== drawn || moving) { draw(); drawn = pos; }
     play(!document.hidden && visible() ? Math.round(target) : -1);
@@ -257,7 +256,7 @@ function initWork() {
     if (i < 0 || !pinned()) return;
     const top = topOf(i);
     if (Math.abs(scrollY - top) < 2) return;
-    window.__lenis ? window.__lenis.scrollTo(top, { immediate: true, force: true }) : scrollTo(0, top);
+    scrollTo(0, top);
     lastY = scrollY;
   };
   if (finePointer) {
@@ -300,7 +299,7 @@ function initWork() {
   measure();
   // coming back from a project: land on that project
   const back = names.findIndex(a => a.dataset.slug === location.hash.slice(1));
-  if (back >= 0) { const top = work.offsetTop + span() * back / (n - 1); scrollTo(0, top); if (window.__lenis) window.__lenis.scrollTo(top, { immediate: true, force: true }); }
+  if (back >= 0) scrollTo(0, topOf(back));
   pos = fromScroll();
   addEventListener("resize", measure);
   addEventListener("themechange", measure);
@@ -338,7 +337,7 @@ function initTransitions() {
   addEventListener("pageshow", e => { if (e.persisted) g.set(cover, { opacity: 0 }); });
 }
 
-/* ---------- as on the current site: initClock ---------- */
+/* ---------- initClock ---------- */
 function initClock() {
   const clocks = $$("[data-clock]");
   const lights = $$(".panel-light");
@@ -360,7 +359,7 @@ function initClock() {
   setInterval(tick, 15000);
 }
 
-/* ---------- as on the current site: initProtected ---------- */
+/* ---------- initProtected ---------- */
 function initProtected() {
   const decode = enc => [...atob(enc)].reverse().join("");
   document.addEventListener("click", e => {
@@ -372,7 +371,7 @@ function initProtected() {
   }, true);
 }
 
-/* ---------- as on the current site: initInView ---------- */
+/* ---------- initInView ---------- */
 function initInView(delay = 0) {
   const els = $$("[data-inview]");
   if (!els.length) return;
@@ -439,7 +438,7 @@ function initInView(delay = 0) {
   }, delay * 1000);
 }
 
-/* ---------- as on the current site: initSliders ---------- */
+/* ---------- initSliders ---------- */
 function initSliders() {
   $$("[data-slider]").forEach(root => {
     const track = $(".slider-track", root);
@@ -521,7 +520,7 @@ function initSliders() {
   });
 }
 
-/* ---------- as on the current site: initCredits ---------- */
+/* ---------- initCredits ---------- */
 function initCredits() {
   const credits = $(".proj-credits"), info = $(".proj-info"), end = $(".proj-end");
   if (!credits || !info || !end) return;
@@ -564,24 +563,65 @@ function initPill() {
   }, { passive: true });
 }
 
-/* ---------- home: a wave of the accent colour writes the statement, letter by letter ---------- */
-function initWave() {
-  const h1 = $(".lead h1");
-  if (!h1 || reduceMotion) return;
-  h1.setAttribute("aria-label", h1.textContent.replace(/\s+/g, " ").trim());
-  let i = 0;
-  $$(".w", h1).forEach(w => {
-    w.setAttribute("aria-hidden", "true");
+/* ---------- a wave of the accent colour, letter by letter ---------- */
+/* wraps the letters in <span class="c">, numbered from `i`; words stay whole */
+function splitLetters(el, i = 0) {
+  const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), texts = [];
+  while (walk.nextNode()) if (walk.currentNode.data.trim()) texts.push(walk.currentNode);
+  texts.forEach(node => {
+    const all = document.createElement("span");
+    all.setAttribute("aria-hidden", "true");
     // a non-breaking space inside a word group stays a real space
-    w.innerHTML = [...w.textContent].map(c => c === "\u00a0" ? "&nbsp;" : `<span class="c" style="--i:${i++}">${c}</span>`).join("");
+    all.innerHTML = node.data.split(/([ \n]+)/).map(word => word.trim()
+      ? `<span class="w">${[...word].map(c => c === "\u00a0" ? "&nbsp;" : `<span class="c" style="--i:${i++}">${c}</span>`).join("")}</span>`
+      : word && " ").join("");
+    node.replaceWith(all);
   });
-  h1.classList.add("is-wave");
+  return i;
+}
+const plainText = el => el.textContent.replace(/\s+/g, " ").trim();
+
+/* headlines are written by the wave once, when the page opens */
+function initWave() {
+  if (reduceMotion) return;
+  $$(".lead h1, .nf-text").forEach(el => {
+    el.setAttribute("aria-label", plainText(el));
+    splitLetters(el);
+    el.classList.add("is-wave");
+  });
+}
+
+/* About, "open to new projects": the same wave runs through the line every 6 seconds while it is on screen */
+function initSweep() {
+  const row = $(".exp-open");
+  if (!row || reduceMotion) return;
+  const cells = $$(":scope > div", row);
+  row.setAttribute("aria-label", cells.map(plainText).join(", "));
+  cells.reduce((i, cell) => splitLetters(cell, i), 0);
+  let seen = false;
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; }, { threshold: .5 }).observe(row);
+  const run = () => {
+    row.classList.remove("is-sweep");
+    if (seen && !document.hidden) requestAnimationFrame(() => row.classList.add("is-sweep"));
+  };
+  setTimeout(run, 1500);
+  setInterval(run, 6000);
+}
+
+/* 404.html carries its other languages in data-kk / data-en */
+function localise404() {
+  if (!IS_404 || LANG === "ru") return;
+  document.documentElement.lang = LANG;
+  $$(`[data-${LANG}]`).forEach(el => { el.textContent = el.dataset[LANG]; });
+  document.title = `${$(".nf-text").textContent} · Aidos Amantayev`;
+  $(".nf-link").href = BASE;
 }
 
 /* ---------- the lower edge of the window: content melts into a blur ----------
    Two thin layers, not a full-screen filter. They are removed from rendering whenever
    nothing can pass under them: on the pinned stage, at the end of the page, in the menu. */
 function initEdge() {
+  if (IS_404) return;
   // desktop only: on phones and tablets the page simply ends at the edge of the screen
   if (matchMedia("(max-width: 767px), (hover: none) and (pointer: coarse)").matches) return;
   const edge = document.createElement("div");
@@ -602,7 +642,7 @@ function initEdge() {
   // speed guard: time the first frames of real scrolling; if they are slow, drop the blur for this visit
   const plain = () => edge.classList.add("is-plain");
   let slow = null;
-  try { slow = sessionStorage.getItem("v2-slow"); } catch (_) { /* storage blocked */ }
+  try { slow = sessionStorage.getItem("slow-blur"); } catch (_) { /* storage blocked */ }
   if (slow) plain();
   else {
     const times = [];
@@ -611,7 +651,7 @@ function initEdge() {
       if (scrollY !== seen && !off) { if (last) times.push(now - last); last = now; seen = scrollY; still = 0; }
       else { last = 0; if (++still > 20) return void addEventListener("scroll", start, { once: true, passive: true }); }
       if (times.length < 45) return void requestAnimationFrame(probe);
-      if (times.sort((a, b) => a - b)[22] > 24) { plain(); try { sessionStorage.setItem("v2-slow", "1"); } catch (_) { /* storage blocked */ } }
+      if (times.sort((a, b) => a - b)[22] > 24) { plain(); try { sessionStorage.setItem("slow-blur", "1"); } catch (_) { /* storage blocked */ } }
     };
     const start = () => { last = 0; still = 0; seen = scrollY; requestAnimationFrame(probe); };
     addEventListener("scroll", start, { once: true, passive: true });
@@ -619,7 +659,7 @@ function initEdge() {
   addEventListener("resize", set);
 }
 
-/* ---------- as on the current site: initSpotlight ---------- */
+/* ---------- initSpotlight ---------- */
 function initSpotlight() {
   if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
   const groupOf = a => {
@@ -636,21 +676,13 @@ function initSpotlight() {
   document.addEventListener("focusout", e => { const a = pick(e); if (a) off(a); });
 }
 
-/* ---------- as on the current site: initLenis ---------- */
-function initLenis() {
-  if (reduceMotion || !window.Lenis) return;
-  const lenis = new Lenis({ lerp: .1, wheelMultiplier: 1, smoothWheel: true });
-  window.__lenis = lenis;
-  if (window.gsap) window.gsap.ticker.add(t => lenis.raf(t * 1000));
-  else { const raf = t => { lenis.raf(t); requestAnimationFrame(raf); }; requestAnimationFrame(raf); }
-}
-
 /* ---------- boot ---------- */
+localise404();
 initWave();
+initSweep();
 initNav();
 initProtected();
 initClock();
-initLenis();
 initTransitions();
 document.documentElement.classList.add("js");
 initWork();

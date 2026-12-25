@@ -43,7 +43,7 @@ CITY = {"ru": "Алматы", "kk": "Алматы", "en": "Almaty"}
 
 
 def strip_tags(value):
-    return html.unescape(re.sub(r"<[^>]+>", "", value)).strip()
+    return html.unescape(re.sub(r"<[^>]+>", "", value)).replace("\u00a0", " ").strip()
 
 
 def field(source, label):
@@ -133,13 +133,23 @@ def with_ld(source, page, lang):
     return source.replace("\n</head>", f'\n  <script type="application/ld+json">{data}</script>\n</head>', 1)
 
 
+def key_of(value):
+    """The dictionaries use plain spaces; pages may hold non-breaking ones."""
+    return html.unescape(value.strip()).replace("\u00a0", " ")
+
+
+def glue(value):
+    """ﷺ never starts a line: it stays with the name before it."""
+    return re.sub(r"(?<=\w) ﷺ", "\u00a0ﷺ", value)
+
+
 def translate(source, page, lang):
     strings = LANGS[lang]
     missing = []
     source = LD.sub("", source)
 
     def look_up(value):
-        key = html.unescape(value.strip())
+        key = key_of(value)
         if not CYRILLIC.search(key) or key in strings["keep"]:
             return None
         found = strings["text"].get(key) or strings["originals"].get(key)
@@ -149,11 +159,11 @@ def translate(source, page, lang):
 
     def text(match):
         tag, value = match[1], match[2]
-        key = html.unescape(value.strip())
+        key = key_of(value)
         found = look_up(value)
         if found is None:
             return match[0]
-        out = html.escape(found, quote=False)
+        out = html.escape(found if "<title" in tag else glue(found), quote=False)
         if key in strings["originals"] and any(name in tag for name in NAME_CLASSES):
             out += f'<span class="orig" lang="kk">{value.strip()}</span>'
         return tag + value.replace(value.strip(), out)
@@ -163,7 +173,7 @@ def translate(source, page, lang):
         return match[0] if found is None else f'{match[1]}="{html.escape(found)}"'
 
     source = re.sub(r"(<[^<>]*>)([^<>]+)(?=<)", text, source)
-    source = re.sub(r'\b(alt|aria-label|title|content)="([^"]*)"', attribute, source)
+    source = re.sub(r'\b(alt|aria-label|title|content|data-client)="([^"]*)"', attribute, source)
     if missing:
         sys.exit(f"{lang} {page or 'index'}: no translation for\n  " + "\n  ".join(sorted(set(missing))))
 

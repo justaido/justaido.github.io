@@ -14,12 +14,18 @@
     return `${s.fontWeight} ${size}px ${s.fontFamily}`;
   };
 
-  /* the digits themselves (not their side bearings) span the full width */
-  let offset = 0, baseline = 0, width = 0, height = 0;
+  /* the digits themselves (not their side bearings) span the full width, unless the window is too low for that */
+  const room = () => innerHeight - 72 - [".nf-main", ".nf-row"].reduce((sum, sel) => {
+    const el = document.querySelector(sel), s = getComputedStyle(el);
+    return sum + (sel === ".nf-row" ? el.offsetHeight + parseFloat(s.marginTop) : parseFloat(s.paddingBottom));
+  }, 0) - 42;
+  const inkColor = () => getComputedStyle(document.querySelector(".nf-main")).color.match(/[\d.]+/g).slice(0, 3).map(v => v / 255);
+  let offset = 0, baseline = 0, width = 0, height = 0, tall = 0;
   function fit() {
     ink.font = font(100);
     const m = ink.measureText(text);
-    const size = 100 * code.clientWidth / (m.actualBoundingBoxLeft + m.actualBoundingBoxRight);
+    tall = innerHeight;
+    const size = 100 * Math.min(code.clientWidth / (m.actualBoundingBoxLeft + m.actualBoundingBoxRight), Math.max(room(), 120) / (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent));
     offset = m.actualBoundingBoxLeft * size / 100;
     baseline = m.actualBoundingBoxAscent * size / 100;
     width = code.clientWidth + EDGE * 2;
@@ -61,7 +67,7 @@
   const vertex = `attribute vec2 p; varying vec2 vUv;
     void main() { vUv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }`;
   const fragment = `precision highp float;
-    uniform vec2 resolution; uniform sampler2D map; uniform vec3 stripes[${MAX}]; varying vec2 vUv;
+    uniform vec2 resolution; uniform sampler2D map; uniform vec3 stripes[${MAX}]; uniform vec3 ink; varying vec2 vUv;
     void main() {
       float y = (1. - vUv.y) * resolution.y;  /* from the top */
       float shift = 0.;
@@ -72,12 +78,12 @@
         shift += stripes[i].z * drag;
       }
       float v = texture2D(map, vec2(vUv.x - shift / resolution.x, vUv.y)).r;
-      gl_FragColor = vec4(vec3(v), v);
+      gl_FragColor = vec4(ink * v, v);
     }`;
 
   const source = document.createElement("canvas");
   const ctx = source.getContext("2d");
-  let uResolution, uStripes;
+  let uResolution, uStripes, uInk;
   function setup() {
     const program = gl.createProgram();
     for (const [type, src] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
@@ -99,6 +105,7 @@
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     uResolution = gl.getUniformLocation(program, "resolution");
     uStripes = gl.getUniformLocation(program, "stripes");
+    uInk = gl.getUniformLocation(program, "ink");
     return true;
   }
 
@@ -114,10 +121,11 @@
     ctx.fillStyle = "#000";
     ctx.fillRect(0, 0, width, height);
     ctx.font = font(parseFloat(code.style.fontSize));
-    ctx.fillStyle = "#f5f5f7";
+    ctx.fillStyle = "#fff";
     ctx.fillText(text, EDGE + offset, baseline);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(uResolution, width, height);
+    gl.uniform3fv(uInk, inkColor());
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, source);
     target = howMany();
     stripes = Array.from({ length: MAX }, (_, i) => i < target ? spawn(random(0, height)) : null);
@@ -125,7 +133,7 @@
 
   let last = 0;
   function frame(now) {
-    if (code.clientWidth + EDGE * 2 !== width) { fit(); draw(); }
+    if (code.clientWidth + EDGE * 2 !== width || (innerHeight !== tall && innerWidth > innerHeight)) { fit(); draw(); }
     const step = Math.min((now - last) / 1000, .05);
     last = now;
     const scale = Math.sqrt(Math.max(height / 170, 1));  // a little bigger on large screens
@@ -158,6 +166,7 @@
     code.appendChild(canvas);
     draw();
     code.classList.add("has-glitch");
+    addEventListener("themechange", () => gl.uniform3fv(uInk, inkColor()));
     requestAnimationFrame(frame);
   });
 })();
