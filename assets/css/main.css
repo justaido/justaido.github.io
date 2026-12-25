@@ -203,6 +203,8 @@ html:not(.js) .lead h1 { opacity: 0; animation: show-failsafe 0s 4s forwards; }
    The extra height is taken back by the margin and never seen. */
 .pin { position: sticky; top: 0; height: 130vh; margin-bottom: -30vh; }
 @supports (height: 1svh) { .pin { height: 130lvh; margin-bottom: calc(100svh - 130lvh); } }
+/* touch screens: nothing is pinned, projects change by tapping (`touch` in initWork) */
+@media (max-width: 767px), (hover: none) and (pointer: coarse) { .pin { position: static; height: auto; margin: 0; } }
 .stage {
   position: relative; height: 100vh; height: 100svh; overflow: hidden;
   display: grid; grid-template-columns: minmax(0, 1fr) var(--card-w); align-items: center;

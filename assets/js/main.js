@@ -139,10 +139,13 @@ function initWork() {
   const capText = $(".caption-text", work), openLink = $(".open", work);
   const n = names.length;
   const narrow = matchMedia("(max-width: 991px) and (max-aspect-ratio: 1/1)");
+  // touch screens: the page just scrolls past the list, and a tap changes the project (.pin in main.css agrees)
+  const touch = matchMedia("(max-width: 767px), (hover: none) and (pointer: coarse)");
+  let picked = 0;
   let pos = 0, target = 0, hover = -1, spot = -1, shown = -1, playing = -1, rows = [], cardH = 0, rest = .4, drawn = -1, capTimer = 0;
 
   const measure = () => {
-    work.style.height = `${stage.offsetHeight + (n - 1) * innerHeight * (narrow.matches ? .5 : .6)}px`;
+    work.style.height = touch.matches ? "" : `${stage.offsetHeight + (n - 1) * innerHeight * (narrow.matches ? .5 : .6)}px`;
     cardH = reel.clientWidth * 9 / 16;
     if (narrow.matches) cardH = Math.min(cardH, stage.offsetHeight * (stage.offsetHeight < 620 ? .235 : .27));
     stage.style.setProperty("--card-h", `${cardH}px`);
@@ -154,10 +157,12 @@ function initWork() {
   const span = () => work.offsetHeight - stage.offsetHeight;
   // each project holds still for a moment before the next one comes
   const hold = t => { const i = Math.floor(t), f = clamp((t - i - .1) / .8, 0, 1); return i + f * f * (3 - 2 * f); };
-  const fromScroll = () => hold(clamp((scrollY - work.offsetTop) / span(), 0, 1) * (n - 1));
-  const topOf = i => Math.round(work.offsetTop + span() * i / (n - 1));
+  const fromScroll = () => touch.matches ? picked : hold(clamp((scrollY - work.offsetTop) / span(), 0, 1) * (n - 1));
+  const topOf = i => touch.matches ? work.offsetTop : Math.round(work.offsetTop + span() * i / (n - 1));
   const pinned = () => scrollY >= work.offsetTop - 1 && scrollY <= work.offsetTop + span() + 1;
   const goTo = i => {
+    // kept with this history entry, so the browser's Back returns to the same project
+    if (touch.matches) { picked = i; history.replaceState({ picked }, ""); return; }
     scrollTo({ top: topOf(i), behavior: glide });
   };
 
@@ -237,7 +242,7 @@ function initWork() {
     // at rest there is always exactly one project in the middle
     target = hover >= 0 ? hover : resting ? Math.round(t) : t;
     // the stage follows the scroll closely, rounding off the steps of a mouse wheel; a jump to a name is softer
-    pos = reduceMotion ? target : lerp(target, pos, Math.exp(-dt * (resting ? 10 : 18)));
+    pos = reduceMotion ? target : lerp(target, pos, Math.exp(-dt * (resting || touch.matches ? 10 : 18)));
     if (Math.abs(target - pos) < .0008) pos = target;
     if (pos !== drawn || moving) { draw(); drawn = pos; }
     play(!document.hidden && visible() ? Math.round(target) : -1);
@@ -253,7 +258,9 @@ function initWork() {
   // The page scroll quietly moves to the project under the pointer. The stage is pinned, so nothing
   // jumps on screen, and the next turn of the wheel goes on from that project, not from an old place.
   const settleOn = i => {
-    if (i < 0 || !pinned()) return;
+    if (i < 0) return;
+    if (touch.matches) { picked = i; return; }
+    if (!pinned()) return;
     const top = topOf(i);
     if (Math.abs(scrollY - top) < 2) return;
     scrollTo(0, top);
@@ -299,7 +306,8 @@ function initWork() {
   measure();
   // coming back from a project: land on that project
   const back = names.findIndex(a => a.dataset.slug === location.hash.slice(1));
-  if (back >= 0) scrollTo(0, topOf(back));
+  if (back >= 0) { picked = back; scrollTo(0, topOf(back)); }
+  if (history.state && history.state.picked < n) picked = history.state.picked;
   pos = fromScroll();
   addEventListener("resize", measure);
   addEventListener("themechange", measure);
