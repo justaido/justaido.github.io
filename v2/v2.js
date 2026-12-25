@@ -72,7 +72,7 @@ function initNav() {
   mark();
   theme.addEventListener("click", () => {
     const next = saved.theme === "light" ? "dark" : "light";
-    const apply = () => { window.setTheme(next); mark(); dispatchEvent(new Event("themechange")); };
+    const apply = () => { window.setTheme(next); bars(); mark(); dispatchEvent(new Event("themechange")); };
     try { localStorage.setItem("v2-theme", next); } catch (_) { /* storage blocked: the choice lasts for this page */ }
     document.startViewTransition && !reduceMotion ? document.startViewTransition(apply) : apply();
   });
@@ -87,7 +87,13 @@ function initNav() {
     shell.style.transform = `translate3d(${-nav.offsetWidth * state}px, 0, 0)`;
     shell.style.clipPath = `inset(${scrollY + inset}px 0 ${below + inset}px 0 round ${28 * state}px)`;
   };
-  const clear = () => { shell.style.transform = shell.style.clipPath = ""; nav.classList.remove("is-on"); };
+  // Safari paints its bars with the page's background: the menu's gray until the page has fully slid back
+  const bars = () => {
+    const on = nav.classList.contains("is-on");
+    root.classList.toggle("nav-bars", on);
+    $('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue(on ? "--surface-high" : "--paper").trim();
+  };
+  const clear = () => { shell.style.transform = shell.style.clipPath = ""; nav.classList.remove("is-on"); bars(); };
 
   function toggle(on = !open) {
     if (on === open) return;
@@ -95,7 +101,7 @@ function initNav() {
     label();
     root.classList.toggle("nav-open", open);
     shell.inert = open;
-    if (open) nav.classList.add("is-on");
+    if (open) { nav.classList.add("is-on"); bars(); }
     if (window.__lenis) open ? window.__lenis.stop() : window.__lenis.start();
     root.style.overflow = open ? "hidden" : "";
     anim && anim.kill();
@@ -552,7 +558,8 @@ function initPill() {
   addEventListener("scroll", () => {
     if (document.documentElement.classList.contains("nav-open")) return;
     if (scrollY > 40 && scrollY > from + 4) document.documentElement.classList.add("pill-small");
-    else if (scrollY <= 40 || scrollY < from - 4) document.documentElement.classList.remove("pill-small");
+    // at the very end the page can spring back a little; that is not a scroll up
+    else if (scrollY <= 40 || (scrollY < from - 4 && document.documentElement.scrollHeight - innerHeight - scrollY > 120)) document.documentElement.classList.remove("pill-small");
     from = scrollY;
   }, { passive: true });
 }
@@ -575,6 +582,8 @@ function initWave() {
    Two thin layers, not a full-screen filter. They are removed from rendering whenever
    nothing can pass under them: on the pinned stage, at the end of the page, in the menu. */
 function initEdge() {
+  // desktop only: on phones and tablets the page simply ends at the edge of the screen
+  if (matchMedia("(max-width: 767px), (hover: none) and (pointer: coarse)").matches) return;
   const edge = document.createElement("div");
   edge.className = $(".proj-info") ? "edge is-media" : "edge";
   edge.setAttribute("aria-hidden", "true");

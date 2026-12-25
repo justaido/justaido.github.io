@@ -13,7 +13,6 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 VERSION = sys.argv[1] if len(sys.argv) > 1 else sys.exit("give a version, e.g. 2612260100")
 OPEN = {"ru": "Смотреть", "kk": "Көру", "en": "View"}
-HOME = {"ru": "Айдос Амантаев", "kk": "Айдос Амантаев", "en": "Aidos Amantayev"}
 ARROW = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" '
          'stroke-linejoin="round"><path d="M3 12h18M13.5 4.5 21 12l-7.5 7.5"/></svg>')
 SCRIPTS = f"""  <script src="/assets/js/vendor/lenis-1.3.30.min.js" defer></script>
@@ -89,7 +88,7 @@ def build_page(lang, base, page):
     body = text.split("</head>")[1]
     body = re.sub(r'\n  <div class="preloader"[^>]*></div>', "", body)
     body = re.sub(r"\n\s*<footer data-footer[^>]*></footer>", "", body)
-    body = body.replace("<header data-header></header>", f'<header><a class="home-link" href="{base}">{HOME[lang]}</a></header>')
+    body = body.replace("<header data-header></header>", "")
     body = body.replace('<div class="page-shell">', '<div class="page-shell sub">')
     old = "/" if lang == "ru" else f"/{lang}/"
     body = re.sub(rf'href="{old}(?!assets/|v2/)([^"]*)"', lambda m: f'href="{base}{m[1]}"', body)
