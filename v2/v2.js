@@ -147,10 +147,12 @@ function initWork() {
   };
   const span = () => work.offsetHeight - stage.offsetHeight;
   // each project holds still for a moment before the next one comes
-  const hold = t => { const i = Math.floor(t), f = clamp((t - i - .2) / .6, 0, 1); return i + f * f * (3 - 2 * f); };
+  const hold = t => { const i = Math.floor(t), f = clamp((t - i - .1) / .8, 0, 1); return i + f * f * (3 - 2 * f); };
   const fromScroll = () => hold(clamp((scrollY - work.offsetTop) / span(), 0, 1) * (n - 1));
+  const topOf = i => Math.round(work.offsetTop + span() * i / (n - 1));
+  const pinned = () => scrollY >= work.offsetTop - 1 && scrollY <= work.offsetTop + span() + 1;
   const goTo = i => {
-    const top = Math.round(work.offsetTop + span() * i / (n - 1));
+    const top = topOf(i);
     window.__lenis ? window.__lenis.scrollTo(top, { duration: .9 }) : scrollTo({ top });
   };
 
@@ -222,13 +224,18 @@ function initWork() {
     }, 250);
   }
 
-  let last = performance.now();
+  let last = performance.now(), lastY = scrollY, movedAt = -1e4;
   function tick(now) {
     requestAnimationFrame(tick);
     const dt = Math.min(.05, (now - last) / 1000);
     last = now;
-    target = hover >= 0 ? hover : fromScroll();
-    pos = reduceMotion ? target : lerp(target, pos, Math.exp(-dt * 11));
+    if (scrollY !== lastY) { lastY = scrollY; movedAt = now; }
+    const resting = now - movedAt > 140;
+    const t = fromScroll();
+    // at rest there is always exactly one project in the middle
+    target = hover >= 0 ? hover : resting ? Math.round(t) : t;
+    // Lenis already smooths the scroll, so the stage follows it closely; a jump to a name is softer
+    pos = reduceMotion ? target : lerp(target, pos, Math.exp(-dt * (resting ? 10 : 22)));
     if (Math.abs(target - pos) < .0008) pos = target;
     if (pos !== drawn) { draw(); drawn = pos; }
     play(!document.hidden && visible() ? Math.round(target) : -1);
@@ -242,14 +249,43 @@ function initWork() {
     cards.forEach((c, k) => c.classList.toggle("blurred", i >= 0 && k !== i));
     drawn = -1;
   };
+  // The page scroll quietly moves to the project under the pointer. The stage is pinned, so nothing
+  // jumps on screen, and the next turn of the wheel goes on from that project, not from an old place.
+  const settleOn = i => {
+    if (i < 0 || !pinned()) return;
+    const top = topOf(i);
+    if (Math.abs(scrollY - top) < 2) return;
+    window.__lenis ? window.__lenis.scrollTo(top, { immediate: true, force: true }) : scrollTo(0, top);
+    lastY = scrollY;
+  };
   if (finePointer) {
-    names.forEach((a, i) => { a.addEventListener("pointermove", () => { if (spot !== i || hover !== i) focusOn(i, true); }); a.addEventListener("pointerleave", () => focusOn(-1)); });
-    cards.forEach((c, i) => { c.addEventListener("pointermove", () => { if (spot !== i) focusOn(i, false); }); c.addEventListener("pointerleave", () => focusOn(-1)); });
-    addEventListener("wheel", () => { if (spot >= 0) focusOn(-1); }, { passive: true });
+    // after a scroll the pointer counts again only when the hand really moves it
+    let armed = true, px = 0, py = 0;
+    const live = e => {
+      if (armed) return true;
+      if (performance.now() - movedAt < 160 || Math.hypot(e.clientX - px, e.clientY - py) < 6) return false;
+      return armed = true;
+    };
+    addEventListener("pointermove", e => { if (armed) { px = e.clientX; py = e.clientY; } }, { passive: true });
+    addEventListener("wheel", e => {
+      if (e.ctrlKey || !e.deltaY) return;
+      if (hover >= 0) settleOn(hover);
+      if (spot >= 0) focusOn(-1);
+      armed = false;
+      movedAt = performance.now();
+    }, { passive: true, capture: true });
+    names.forEach((a, i) => {
+      a.addEventListener("pointermove", e => { if (live(e) && hover !== i) focusOn(i, true); });
+      a.addEventListener("pointerleave", () => { if (hover !== i) return; settleOn(i); focusOn(-1); });
+    });
+    cards.forEach((c, i) => {
+      c.addEventListener("pointermove", e => { if (live(e) && spot !== i) focusOn(i, false); });
+      c.addEventListener("pointerleave", () => { if (spot === i) focusOn(-1); });
+    });
   }
   names.forEach((a, i) => {
     a.addEventListener("focus", () => { if (a.matches(":focus-visible")) focusOn(i, true); });
-    a.addEventListener("blur", () => { if (spot === i) focusOn(-1); });
+    a.addEventListener("blur", () => { if (spot !== i) return; settleOn(i); focusOn(-1); });
   });
   // a press on a project that is not in the middle brings it there; on the middle one, opens it
   [names, cards].forEach(list => list.forEach((a, i) => a.addEventListener("click", e => {
@@ -503,21 +539,67 @@ function initCredits() {
   phone.addEventListener("change", place);
 }
 
-/* ---------- as on the current site: initProjectLayout ---------- */
+/* ---------- project page: the text stays beside the media; a text taller than the window scrolls to its end first ---------- */
 function initProjectLayout() {
-  const col = $(".proj-media-col");
-  if (!col) return;
-  // desktop: push the first piece down so it sits on the bottom edge of the first screen
-  const main = $(".proj-main"), info = $(".proj-info"), first = col.firstElementChild;
-  const align = () => {
-    if (isMobile()) { main.style.paddingTop = ""; return; }
-    main.style.paddingTop = "0px";
-    const top = main.getBoundingClientRect().top + scrollY;
-    main.style.paddingTop = Math.max(60, innerHeight - 25 - Math.max(first ? first.offsetHeight : 0, info.offsetHeight) - top) + "px";
+  const info = $(".proj-info");
+  if (!info) return;
+  const place = () => info.style.setProperty("--stick", `${Math.min(88, innerHeight - info.offsetHeight - 32)}px`);
+  place();
+  new ResizeObserver(place).observe(info);
+  addEventListener("resize", place);
+}
+
+/* ---------- home: a wave of the accent colour writes the statement, letter by letter ---------- */
+function initWave() {
+  const h1 = $(".lead h1");
+  if (!h1 || reduceMotion) return;
+  h1.setAttribute("aria-label", h1.textContent.replace(/\s+/g, " ").trim());
+  let i = 0;
+  $$(".w", h1).forEach(w => {
+    w.setAttribute("aria-hidden", "true");
+    // a non-breaking space inside a word group stays a real space
+    w.innerHTML = [...w.textContent].map(c => c === "\u00a0" ? "&nbsp;" : `<span class="c" style="--i:${i++}">${c}</span>`).join("");
+  });
+  h1.classList.add("is-wave");
+}
+
+/* ---------- the lower edge of the window: content melts into a blur ----------
+   Two thin layers, not a full-screen filter. They are removed from rendering whenever
+   nothing can pass under them: on the pinned stage, at the end of the page, in the menu. */
+function initEdge() {
+  const edge = document.createElement("div");
+  edge.className = "edge";
+  edge.setAttribute("aria-hidden", "true");
+  edge.innerHTML = "<i></i><i></i>";
+  $(".page-shell").after(edge);
+  const work = $(".work"), root = document.documentElement;
+  let off = null;
+  const set = () => {
+    const end = root.scrollHeight - innerHeight - scrollY < 90;
+    const stage = work && scrollY > work.offsetTop - innerHeight * .28;
+    const now = !!(end || stage);
+    if (now !== off) edge.classList.toggle("is-off", off = now);
   };
-  align();
-  addEventListener("load", align);
-  let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(align, 100); });
+  set();
+  addEventListener("scroll", set, { passive: true });
+  // speed guard: time the first frames of real scrolling; if they are slow, drop the blur for this visit
+  const plain = () => edge.classList.add("is-plain");
+  let slow = null;
+  try { slow = sessionStorage.getItem("v2-slow"); } catch (_) { /* storage blocked */ }
+  if (slow) plain();
+  else {
+    const times = [];
+    let last = 0, seen = scrollY, still = 0;
+    const probe = now => {
+      if (scrollY !== seen && !off) { if (last) times.push(now - last); last = now; seen = scrollY; still = 0; }
+      else { last = 0; if (++still > 20) return void addEventListener("scroll", start, { once: true, passive: true }); }
+      if (times.length < 45) return void requestAnimationFrame(probe);
+      if (times.sort((a, b) => a - b)[22] > 24) { plain(); try { sessionStorage.setItem("v2-slow", "1"); } catch (_) { /* storage blocked */ } }
+    };
+    const start = () => { last = 0; still = 0; seen = scrollY; requestAnimationFrame(probe); };
+    addEventListener("scroll", start, { once: true, passive: true });
+  }
+  addEventListener("resize", set);
 }
 
 /* ---------- as on the current site: initSpotlight ---------- */
@@ -547,6 +629,7 @@ function initLenis() {
 }
 
 /* ---------- boot ---------- */
+initWave();
 initNav();
 initProtected();
 initClock();
@@ -554,6 +637,7 @@ initLenis();
 initTransitions();
 document.documentElement.classList.add("js");
 initWork();
+initEdge();
 initCredits();
 initProjectLayout();
 initSliders();
