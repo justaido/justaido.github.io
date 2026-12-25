@@ -55,7 +55,7 @@ def build_home(lang, base):
         href = f"{base}{slug}/"
         names.append(f'          <li><a class="name" href="{href}" data-slug="{slug}" data-client="{client}" data-year="{year}">{title}</a></li>')
         clip = f'<video data-src="/v2/media/{slug}.mp4" muted loop playsinline preload="none"></video>' if (ROOT / f"v2/media/{slug}.mp4").exists() else ""
-        cards.append(f'          <a class="card" href="{href}" tabindex="-1"><img src="/v2/media/{slug}.jpg?v={VERSION}" alt="" width="1280" height="720" draggable="false">{clip}</a>')
+        cards.append(f'          <a class="card" href="{href}" tabindex="-1"><img src="/v2/media/{slug}.jpg?v={VERSION}" alt="" width="1280" height="720" draggable="false">{clip}<i class="shade"></i></a>')
     return head(text, lang, "") + f"""<body>
   <div class="page-shell">
     <main>

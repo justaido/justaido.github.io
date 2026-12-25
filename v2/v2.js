@@ -50,7 +50,7 @@ function initNav() {
     <div class="nav-links focus-group">${SITE.links.map(l => `<div class="nav-item" ${item()}><a class="nav-link" href="${l.href}" ${l.attrs}>${l.label}</a></div>`).join("")}</div>
     <div class="nav-foot">
       <div class="nav-prefs nav-item" ${item()}><div class="nav-lang focus-group">${Object.entries(UI).map(([code, u]) => `<a href="/v2/${code === "ru" ? "" : code + "/"}${rest}" lang="${code}" hreflang="${code}"${code === LANG ? ' aria-current="true"' : ""}>${u.label}</a>`).join("")}</div>
-        <button class="theme" type="button" role="switch" aria-label="${T.dark}"><span class="theme-thumb"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a.7.7 0 0 0-.9-.9 9.9 9.9 0 1 0 12.9 12.9.7.7 0 0 0-.9-.9z"/></svg></span></button></div>
+        <button class="theme" type="button" role="switch" aria-label="${T.dark}"><span class="theme-thumb"><svg viewBox="0 0 24 24"><mask id="bite"><rect width="24" height="24" fill="#fff"/><circle class="bite" cx="16.5" cy="8" r="7.4" fill="#000"/></mask><circle class="disc" cx="12" cy="12" r="9" fill="currentColor" mask="url(#bite)"/><g class="rays" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M12 1.8v2.6" transform="rotate(${a} 12 12)"/>`).join("")}</g></svg></span></button></div>
       <div class="nav-time nav-item" ${item()}><span>${T.city}</span><span class="panel-light is-on"></span><span data-clock></span></div>
       <div class="nav-credit nav-item" ${item()}>${SITE.copyright}</div>
     </div>`;
@@ -137,7 +137,7 @@ function initWork() {
   const measure = () => {
     work.style.height = `${stage.offsetHeight + (n - 1) * innerHeight * (narrow.matches ? .5 : .6)}px`;
     cardH = reel.clientWidth * 9 / 16;
-    if (narrow.matches) cardH = Math.min(cardH, stage.offsetHeight * (stage.offsetHeight < 620 ? .18 : .225));
+    if (narrow.matches) cardH = Math.min(cardH, stage.offsetHeight * (stage.offsetHeight < 620 ? .235 : .27));
     stage.style.setProperty("--card-h", `${cardH}px`);
     rest = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--rest"));
     const fs = parseFloat(getComputedStyle(names[0].parentElement.parentElement).fontSize);
@@ -156,37 +156,34 @@ function initWork() {
     window.__lenis ? window.__lenis.scrollTo(top, { duration: .9 }) : scrollTo({ top });
   };
 
-  // how much of the picture a card shows, by distance from the middle
-  const SHOW = [1, .3, .13, .05, 0];
-  const share = d => { d = Math.min(Math.abs(d), SHOW.length - 1.001); const i = Math.floor(d); return lerp(SHOW[i], SHOW[i + 1], d - i); };
-  const alpha = d => { d = Math.abs(d); return d < 1 ? lerp(1, .5, d) : clamp(.5 - (d - 1) * .22, 0, 1); };
-  const TILT = 34, GAP = () => narrow.matches ? 8 : 12;
-
+  // The deck: the next projects wait under the front card and look out from below it. The deeper a card
+  // lies, the further it is out of focus and in the dark. The front card lifts away upwards.
+  const blurs = cards.map(() => 0), shades = cards.map(c => $(".shade", c));
+  let moving = false;
   function draw() {
-    const i0 = Math.min(n - 1, Math.floor(pos)), f = pos - i0, gap = GAP();
-    // the joint between the two middle cards; from there each side bends away from the viewer
-    const hA = share(-f) * cardH, hB = share(1 - f) * cardH;
-    const joint = -f * (SHOW[0] / 2 + SHOW[1] / 2) * cardH - f * gap + hA / 2 + gap / 2;
-    const lay = (from, dir) => {
-      let y = joint + dir * gap / 2, z = 0;
-      for (let i = from; i >= 0 && i < n; i += dir) {
-        const d = i - pos, h = share(d) * cardH, ang = clamp(Math.abs(d), 0, 2.3) * TILT, r = ang * Math.PI / 180;
-        const c = cards[i], a = alpha(d);
-        if (h < 1 || a < .01) c.style.visibility = "hidden";
-        else {
-          c.style.visibility = "";
-          c.style.height = `${h}px`;
-          c.style.marginTop = dir > 0 ? "0" : `${-h}px`;
-          c.style.transformOrigin = dir > 0 ? "50% 0" : "50% 100%";
-          c.style.transform = `translate3d(0, ${y}px, ${z}px) rotateX(${-dir * ang}deg)`;
-          c.style.opacity = i === spot ? 1 : a;
-        }
-        y += dir * (h * Math.cos(r) + gap * Math.cos(r));
-        z -= (h + gap) * Math.sin(r);
-      }
-    };
-    lay(i0, -1);
-    lay(i0 + 1, 1);
+    const w = reel.clientWidth, h = cardH, small = narrow.matches;
+    const step = h * (small ? .13 : .165), base = -h * (small ? .13 : .16);
+    moving = false;
+    cards.forEach((c, i) => {
+      const d = i - pos, st = c.style;
+      const o = d >= 0 ? clamp(3.7 - d, 0, 1) : clamp(1 + d * 1.25, 0, 1);
+      if (!o) { st.visibility = "hidden"; return; }
+      st.visibility = "";
+      st.zIndex = n - i;
+      st.opacity = o;
+      st.transform = d >= 0
+        ? `translate3d(0, ${base + d * step}px, ${-d * w * .11}px)`
+        : `translate3d(0, ${base + d * h * .85}px, ${d * w * .1}px) rotateX(${-d * 34}deg)`;
+      // focus follows depth; pointing at a card or a name brings that one into focus and softens the rest
+      const deep = Math.max(d, 0), to = i === spot ? 0 : Math.min(deep * 2.2, 6) + (spot >= 0 ? 3 : 0);
+      const near = Math.abs(to - blurs[i]) < .06;
+      blurs[i] = near || reduceMotion ? to : lerp(blurs[i], to, .22);
+      if (!near) moving = true;
+      const px = Math.round(blurs[i] * 4) / 4;
+      if (c.px !== px) { c.px = px; st.filter = px ? `blur(${px}px)` : ""; }
+      shades[i].style.opacity = i === spot ? 0 : clamp(deep * .26, 0, .72);
+    });
+    const i0 = Math.min(n - 1, Math.floor(pos)), f = pos - i0;
     names.forEach((a, i) => { a.style.opacity = i === spot ? 1 : lerp(rest, 1, clamp(1 - Math.abs(i - pos) * 1.4, 0, 1)); });
     const j = Math.min(n - 1, i0 + 1);
     arrow.style.transform = `translate3d(0, ${lerp(rows[i0], rows[j], f)}px, 0) translateY(-50%)`;
@@ -237,7 +234,7 @@ function initWork() {
     // Lenis already smooths the scroll, so the stage follows it closely; a jump to a name is softer
     pos = reduceMotion ? target : lerp(target, pos, Math.exp(-dt * (resting ? 10 : 22)));
     if (Math.abs(target - pos) < .0008) pos = target;
-    if (pos !== drawn) { draw(); drawn = pos; }
+    if (pos !== drawn || moving) { draw(); drawn = pos; }
     play(!document.hidden && visible() ? Math.round(target) : -1);
   }
 
@@ -246,8 +243,7 @@ function initWork() {
     spot = i;
     hover = turn ? i : -1;
     names.forEach((a, k) => a.classList.toggle("blurred", i >= 0 && k !== i));
-    cards.forEach((c, k) => c.classList.toggle("blurred", i >= 0 && k !== i));
-    drawn = -1;
+      drawn = -1;
   };
   // The page scroll quietly moves to the project under the pointer. The stage is pinned, so nothing
   // jumps on screen, and the next turn of the wheel goes on from that project, not from an old place.
@@ -543,10 +539,22 @@ function initCredits() {
 function initProjectLayout() {
   const info = $(".proj-info");
   if (!info) return;
-  const place = () => info.style.setProperty("--stick", `${Math.min(88, innerHeight - info.offsetHeight - 32)}px`);
+  const place = () => info.style.setProperty("--stick", `${Math.min(parseFloat(getComputedStyle($(".sub")).paddingTop), innerHeight - info.offsetHeight - 32)}px`);
   place();
   new ResizeObserver(place).observe(info);
   addEventListener("resize", place);
+}
+
+/* ---------- project pages: scrolling down folds the menu button to its icon, so it stays off the text ---------- */
+function initPill() {
+  if (!$(".sub")) return;
+  let from = scrollY;
+  addEventListener("scroll", () => {
+    if (document.documentElement.classList.contains("nav-open")) return;
+    if (scrollY > 40 && scrollY > from + 4) document.documentElement.classList.add("pill-small");
+    else if (scrollY <= 40 || scrollY < from - 4) document.documentElement.classList.remove("pill-small");
+    from = scrollY;
+  }, { passive: true });
 }
 
 /* ---------- home: a wave of the accent colour writes the statement, letter by letter ---------- */
@@ -568,7 +576,7 @@ function initWave() {
    nothing can pass under them: on the pinned stage, at the end of the page, in the menu. */
 function initEdge() {
   const edge = document.createElement("div");
-  edge.className = "edge";
+  edge.className = $(".proj-info") ? "edge is-media" : "edge";
   edge.setAttribute("aria-hidden", "true");
   edge.innerHTML = "<i></i><i></i>";
   $(".page-shell").after(edge);
@@ -638,6 +646,7 @@ initTransitions();
 document.documentElement.classList.add("js");
 initWork();
 initEdge();
+initPill();
 initCredits();
 initProjectLayout();
 initSliders();
