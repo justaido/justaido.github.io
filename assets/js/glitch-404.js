@@ -1,12 +1,14 @@
-/* 404 glitch: the digits are drawn to a canvas, and thin random stripes drag their edges like liquid.
-   The idea of a stripe travelling from top to bottom comes from "GLSL Glitch" by yoichi kobayashi,
+/* 404 glitch: the digits are drawn to a canvas. Every so often everything below a random cut steps a few pixels
+   aside and clicks back; now and then, once at a random moment, that cut also gets a liquid trail.
+   The canvas setup started from "GLSL Glitch" by yoichi kobayashi,
    https://codepen.io/ykob/pen/GmEzoQ (MIT, see glitch-404.LICENSE.txt).
    The real text stays in the page for reading and as the fallback. */
 (() => {
   const code = document.querySelector(".nf-code");
   const digits = code.firstElementChild;
   const text = digits.textContent.trim();
-  const MAX = 7, EDGE = 40;  // most stripes at once; room left and right for the drag
+  const EDGE = 64;         // room left and right for the drag
+  const BEAT = 1200;       // ms from one cut to the next
 
   const ink = document.createElement("canvas").getContext("2d");
   const font = size => {
@@ -49,41 +51,30 @@
     return min + (max - min) * pool[used++] / 4294967296;
   };
 
-  /* one stripe: where it is, how fast it falls, how thick it is and how that breathes, how far it pulls */
-  const spawn = y => ({
-    y,
-    speed: random(35, 210),
-    thick: random(.5, 2.6),
-    breathe: random(2, 11),
-    phase: random(0, 6.283),
-    pull: random(3.6, 16.5) * (random(0, 1) < .5 ? -1 : 1),
-    sway: random(0, 1) < .35 ? random(4, 14) : 0  // some swing to both sides
-  });
-  let stripes = [], target = 2, nextTarget = 0;
-  const data = new Float32Array(MAX * 3);
-  /* usually 2 or 3 stripes, now and then 4 to 7 */
-  const howMany = () => Math.floor(random(0, 1) < .8 ? random(2, 4) : random(4, MAX + 1));
+  /* one cut: where it is, which way it steps, and the trail (pull 0 = none) */
+  let cut = { y: 0, way: 1, pull: 0, tail: 1 }, start = -BEAT, untilTrail = 1 + Math.floor(random(0, 4));
+  function nextCut() {
+    const trail = --untilTrail < 0;
+    if (trail) untilTrail = Math.floor(random(3, 9));  // 3 to 8 plain cuts before the next one, so it reads as a single event
+    cut = { y: random(.15, .85), way: random(0, 1) < .5 ? -1 : 1, pull: trail ? random(10, 18) : 0, tail: random(9, 20) };
+  }
+  const smooth = (a, b, v) => { const t = Math.min(Math.max((v - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
 
   const vertex = `attribute vec2 p; varying vec2 vUv;
     void main() { vUv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }`;
   const fragment = `precision highp float;
-    uniform vec2 resolution; uniform sampler2D map; uniform vec3 stripes[${MAX}]; uniform vec3 ink; varying vec2 vUv;
+    uniform vec2 resolution; uniform sampler2D map; uniform vec4 cut; uniform vec3 ink; varying vec2 vUv;
     void main() {
-      float y = (1. - vUv.y) * resolution.y;  /* from the top */
-      float shift = 0.;
-      for (int i = 0; i < ${MAX}; i++) {
-        float d = y - stripes[i].x, t = stripes[i].y;
-        /* soft front, long tail behind: the edge is pulled along instead of being cut off */
-        float drag = d > 0. ? exp(-d * d / (t * t)) : exp(d / (t * 6.));
-        shift += stripes[i].z * drag;
-      }
+      /* cut: y from the top, step, pull of the trail, length of the trail. The trail is strongest at the cut and fades below it */
+      float d = (1. - vUv.y) * resolution.y - cut.x;
+      float shift = d < 0. ? 0. : cut.y + cut.z * exp(-d / cut.w);
       float v = texture2D(map, vec2(vUv.x - shift / resolution.x, vUv.y)).r;
       gl_FragColor = vec4(ink * v, v);
     }`;
 
   const source = document.createElement("canvas");
   const ctx = source.getContext("2d");
-  let uResolution, uStripes, uInk;
+  let uResolution, uCut, uInk, dirty = true;
   function setup() {
     const program = gl.createProgram();
     for (const [type, src] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
@@ -104,7 +95,7 @@
     for (const wrap of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, wrap, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     uResolution = gl.getUniformLocation(program, "resolution");
-    uStripes = gl.getUniformLocation(program, "stripes");
+    uCut = gl.getUniformLocation(program, "cut");
     uInk = gl.getUniformLocation(program, "ink");
     return true;
   }
@@ -127,36 +118,22 @@
     gl.uniform2f(uResolution, width, height);
     gl.uniform3fv(uInk, inkColor());
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, source);
-    target = howMany();
-    stripes = Array.from({ length: MAX }, (_, i) => i < target ? spawn(random(0, height)) : null);
+    dirty = true;
   }
 
-  let last = 0;
   function frame(now) {
-    if (code.clientWidth + EDGE * 2 !== width || (innerHeight !== tall && innerWidth > innerHeight)) { fit(); draw(); }
-    const step = Math.min((now - last) / 1000, .05);
-    last = now;
-    const scale = Math.sqrt(Math.max(height / 170, 1));  // a little bigger on large screens
-    if (now > nextTarget) {
-      target = howMany();
-      nextTarget = now + random(500, 1600);
-    }
-    stripes.forEach((s, i) => { if (s && s.y > height + 40) stripes[i] = null; });
-    let alive = stripes.filter(Boolean).length;
-    for (let i = 0; i < MAX && alive < target; i++) {
-      if (!stripes[i]) { stripes[i] = spawn(random(-60, -4)); alive++; }
-    }
-    stripes.forEach((s, i) => {
-      if (!s) { data.set([0, 1, 0], i * 3); return; }  // free slot: pulls nothing
-      s.y += s.speed * scale * step;
-      const wave = Math.sin(now / 1000 * s.breathe + s.phase);
-      data[i * 3] = s.y;
-      data[i * 3 + 1] = s.thick * scale * (1 + .6 * wave);
-      data[i * 3 + 2] = s.pull * scale * (s.sway ? Math.sin(now / 1000 * s.sway + s.phase) : 1);
-    });
-    gl.uniform3fv(uStripes, data);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
     requestAnimationFrame(frame);
+    if (code.clientWidth + EDGE * 2 !== width || (innerHeight !== tall && innerWidth > innerHeight)) { fit(); draw(); }
+    if (now - start >= BEAT) { start = now; nextCut(); }
+    const scale = Math.sqrt(Math.max(height / 170, 1));  // a little bigger on large screens
+    const t = (now - start) / BEAT;
+    const step = t < .2 ? 4 : t < .4 ? 2 : 0;
+    const pull = cut.pull * smooth(0, .12, t / .7) * (1 - smooth(.35, 1, t / .7));  // swells and settles in place
+    const still = !step && !pull;
+    if (still && !dirty) return;
+    gl.uniform4f(uCut, cut.y * height, step * cut.way * scale, pull * cut.way * scale, cut.tail * scale);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    dirty = !still;  // one more frame puts the digits back
   }
 
   document.fonts.load(font(100), text).catch(() => {}).then(() => document.fonts.ready).then(() => {
@@ -166,7 +143,7 @@
     code.appendChild(canvas);
     draw();
     code.classList.add("has-glitch");
-    addEventListener("themechange", () => gl.uniform3fv(uInk, inkColor()));
+    addEventListener("themechange", () => { gl.uniform3fv(uInk, inkColor()); dirty = true; });
     requestAnimationFrame(frame);
   });
 })();
