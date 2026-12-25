@@ -97,6 +97,7 @@ def build_page(lang, base, page):
     if page != "about/":
         body = re.sub(rf'(class="roll small-link" href="{base})"', rf'\1#{page.strip("/")}"', body)
     body = re.sub(r'  <script src=.*?</script>\n', "", body)
+    body = re.sub(r"(?<=\w) ﷺ", "\u00a0ﷺ", body)  # the sign never starts a line, it stays with the name
     body = body.replace("</body>", SCRIPTS + "</body>")
     return head(text, lang, page) + body.lstrip()
 
