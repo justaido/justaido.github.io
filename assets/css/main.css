@@ -296,7 +296,12 @@ dd > .orig { font-size: var(--t-label); font-weight: 500; }
 .about-photo-frame { padding: 0; background: none; box-shadow: none; border-radius: 0; }
 .about-photo-shot { border-radius: 12px; }
 .about-photo-shot img { aspect-ratio: 768 / 1288; }
-.about-photo-shot::after { background-size: 360px; }  /* the tile is 180px: grains twice as large */
+/* two layers: the large grain (the 180px tile shown twice as large) and a fine film grain, which the previous portrait had in the file itself.
+   The fine one mixes light and dark specks, so it shows on the bright wall and on the black suit alike */
+.about-photo-shot::after {
+  background-image: var(--grain), url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch' result='t'/><feColorMatrix in='t' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .3 0 0 0 -.15' result='w'/><feColorMatrix in='t' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -.3 0 0 0 .15' result='b'/><feMerge><feMergeNode in='w'/><feMergeNode in='b'/></feMerge></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  background-size: 360px, 180px;
+}
 .about-section { padding-bottom: 120px; }
 /* About starts as high as the project pages: on wide screens text and photo share one line */
 .about-hero { padding-top: 0; }
