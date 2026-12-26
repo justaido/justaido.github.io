@@ -76,7 +76,7 @@ def person(lang):
             "alternateName": [n for n in NAMES if n != name], "jobTitle": job,
             "address": {"@type": "PostalAddress", "addressLocality": CITY[lang], "addressCountry": "KZ"},
             "knowsLanguage": ["kk", "ru", "en"],
-            "url": f"{SITE}/", "image": f"{SITE}/about/aidos.jpg", "sameAs": SAME_AS}
+            "url": f"{SITE}/", "image": f"{SITE}/assets/img/about/aidos.jpg", "sameAs": SAME_AS}
 
 
 def structured(source, page, lang):
