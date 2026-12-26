@@ -160,6 +160,10 @@ html.nav-bars, .nav-bars body { background: var(--surface-high); }
 }
 .lead h1 { max-width: 12.5em; font-size: clamp(44px, 7.6vw, 148px); line-height: 1; font-weight: 600; letter-spacing: -.04em; text-wrap: balance; }
 .lead h1 .role { display: block; color: var(--dim); }
+/* wide screens: the text stands in the middle of the window; the list still looks out below (84svh + 16svh = the window) */
+@media (min-width: 768px) and (min-height: 481px) {
+  .lead { align-items: center; padding-top: calc(16vh + 32px); padding-top: calc(16svh + 32px); padding-bottom: 32px; }
+}
 html:not(.js) .lead h1 { opacity: 0; animation: show-failsafe 0s 4s forwards; }
 .lead .w, .nf-text .w { display: inline-block; }
 /* clear → accent → the letter's own colour, one letter after another */
