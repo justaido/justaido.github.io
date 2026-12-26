@@ -292,10 +292,10 @@ dd > .orig { font-size: var(--t-label); font-weight: 500; }
 }
 @keyframes slider-fill { from { transform: translateX(-100%); } to { transform: none; } }
 .slider:not(.is-auto) .slider-dots button.is-on i, .slider.is-auto .slider-dots button.is-on i::after { background: var(--hot); }
-/* the portrait: no paper border, the whole photo uncropped */
+/* the portrait: no paper border, the photo in its full height */
 .about-photo-frame { padding: 0; background: none; box-shadow: none; border-radius: 0; }
 .about-photo-shot { border-radius: 12px; }
-.about-photo-shot img { aspect-ratio: 768 / 1376; }
+.about-photo-shot img { aspect-ratio: 768 / 1288; }
 .about-photo-shot::after { background-size: 360px; }  /* the tile is 180px: grains twice as large */
 .about-section { padding-bottom: 120px; }
 /* About starts as high as the project pages: on wide screens text and photo share one line */
@@ -303,7 +303,7 @@ dd > .orig { font-size: var(--t-label); font-weight: 500; }
 @media (min-width: 768px) {
   .about-hero { min-height: 0; padding-bottom: 110px; grid-template-rows: auto 1fr; align-items: start; }
   /* as wide as lets the full height fit in the window */
-  .about-photo { align-self: start; width: min(100%, max(280px, (100svh - var(--top) * 2 - 72px) * 768 / 1376)); }
+  .about-photo { align-self: start; width: min(100%, max(280px, (100svh - var(--top) * 2 - 72px) * 768 / 1288)); }
 }
 @media (max-width: 767px) { .about-photo { grid-column: 1 / -1; width: 100%; } }
 .exp-cell-years { font-size: var(--t-value); line-height: inherit; font-weight: 600; color: var(--dim); }
