@@ -281,7 +281,16 @@ dd > .orig { font-size: var(--t-label); font-weight: 500; }
 .proj-next .small-link { font-size: clamp(24px, 2.8vw, 56px); line-height: 1.15; font-weight: 600; letter-spacing: -.04em; padding: 8px 0; margin: 0; }
 .proj-next .roll:first-child { color: var(--dim); }
 @media (hover: hover) and (pointer: fine) { .proj-next .roll:first-child:hover, .proj-next .roll:hover { color: var(--hot); } }
-@media (min-width: 768px) { .slider-dots { bottom: 18px; transform: translateX(-50%) scale(2.2); transform-origin: 50% 100%; } }
+/* wide screens: the slider indicator has the sizes of the one on seanomen.com */
+@media (min-width: 768px) {
+  .slider-dots { bottom: 20px; gap: 0; padding: 0 9px; border-radius: 999px; }
+  .slider-dots button { width: 18px; height: 28px; padding: 10px 5px; }
+  .slider-dots button.is-on { width: 54px; }
+  .slider-dots button::before { inset: -8px 0; }
+  .slider-dots i { height: 8px; border-radius: 999px; transform: translateZ(0); }
+  .slider.is-auto .slider-dots button.is-on i::after { border-radius: 999px; animation-name: slider-fill; }
+}
+@keyframes slider-fill { from { transform: translateX(-100%); } to { transform: none; } }
 .slider:not(.is-auto) .slider-dots button.is-on i, .slider.is-auto .slider-dots button.is-on i::after { background: var(--hot); }
 .about-photo-frame { box-shadow: none; }
 .about-photo-shot::after { background-size: 360px; }  /* the tile is 180px: grains twice as large */
