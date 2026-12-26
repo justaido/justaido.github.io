@@ -281,9 +281,10 @@ dd > .orig { font-size: var(--t-label); font-weight: 500; }
 .about-photo-frame { box-shadow: none; }
 .about-photo-shot::after { background-size: 360px; }  /* the tile is 180px: grains twice as large */
 .about-section { padding-bottom: 120px; }
-/* About starts as high as the project pages: text and photo on one line, under the menu button */
+/* About starts as high as the project pages: on wide screens text and photo share one line */
+.about-hero { padding-top: 0; }
 @media (min-width: 768px) {
-  .about-hero { min-height: 0; padding-top: 0; padding-bottom: 110px; grid-template-rows: auto 1fr; align-items: start; }
+  .about-hero { min-height: 0; padding-bottom: 110px; grid-template-rows: auto 1fr; align-items: start; }
   .about-photo { align-self: start; }
 }
 .exp-cell-years { font-size: var(--t-value); line-height: inherit; font-weight: 600; color: var(--dim); }
