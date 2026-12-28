@@ -62,7 +62,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 #shop{--c:var(--orange)}
 #eco{--c:var(--sky);padding-bottom:0;gap:clamp(28px,3vw,48px)}
 .trio{display:grid;gap:clamp(22px,3vw,48px)}
-.trio b{font:400 clamp(60px,6vw,100px)/.95 MD,Helvetica;letter-spacing:-.055em;display:block;white-space:nowrap;margin-bottom:8px}
+.trio b{font:400 clamp(min(60px,14.6vw),5.2vw,84px)/.95 MD,Helvetica;letter-spacing:-.055em;display:block;white-space:nowrap;margin-bottom:8px}
 .trio .note{margin-top:4px}
 #eco .pile{width:100vw;max-width:none;margin-inline:calc(50% - 50vw);height:calc(clamp(190px,19vw,330px) + var(--r))}
 .pile img{translate:-50% 0}
@@ -126,7 +126,8 @@ footer .logo{width:min(60vw,320px);color:var(--lime);margin-bottom:36px}
  .open{display:grid;grid-template-columns:1.5fr 1fr;gap:5vw;align-items:end;align-items:last baseline}.open .lead{margin:0}
  #grid{grid-template-columns:repeat(20,1fr)}
  .fact{grid-template-columns:auto 1fr;gap:clamp(28px,2.4vw,40px) 5vw}.fact .note{grid-column:1/-1;max-width:none}
- .steps,.caps,.trio{grid-template-columns:repeat(3,1fr)}
+ .steps,.caps{grid-template-columns:repeat(3,1fr)}
+ .trio{grid-template-columns:1.25fr 1.1fr 1fr}.trio b{font-size:min(5.2vw,84px)}
  .price{grid-template-columns:1.35fr 1fr 1fr}
  .nums div{grid-template-columns:minmax(0,1.1fr) 1fr}
  .split{grid-template-columns:repeat(5,auto)}
@@ -174,7 +175,7 @@ footer .logo{width:min(60vw,320px);color:var(--lime);margin-bottom:36px}
 
 <section id="eco">
  <div><h2>Самая экологичная вещь уже в&nbsp;вашем шкафу</h2><p class="lead">TAILOR помогает чаще носить то, что есть, и реже покупать лишнее. Меньше одежды окажется на свалке.</p></div>
- <div class="trio"><div><b>120 млн т</b><p>одежды выбросили в мире за 2024 год.</p><p class="note"><a href="https://www.bcg.com/publications/2025/spinning-textile-waste-into-value">BCG</a></p></div><div><b>80%</b><p>этой одежды попало на свалки и&nbsp;в&nbsp;мусоросжигательные печи.</p><p class="note"><a href="https://www.bcg.com/publications/2025/spinning-textile-waste-into-value">BCG</a></p></div><div><b>−44%</b><p>парниковых газов от производства одежды, если надевать каждую вещь вдвое больше&nbsp;раз.</p><p class="note"><a href="https://www.unccd.int/sites/default/files/library/1356_A-New-Textiles-Economy_Full-Report_Updated_1-12-17.pdf">Фонд Эллен Макартур</a></p></div></div>
+ <div class="trio"><div><b>120 млн тонн</b><p>одежды выбросили в мире за 2024 год. Около 80% попало на свалки и&nbsp;в&nbsp;мусоросжигательные печи.</p><p class="note"><a href="https://www.bcg.com/publications/2025/spinning-textile-waste-into-value">BCG</a></p></div><div><b>150 млрд $</b><p>столько стоит сырьё, которое мир каждый год теряет с&nbsp;текстильными отходами.</p><p class="note"><a href="https://www.bcg.com/publications/2025/spinning-textile-waste-into-value">BCG</a></p></div><div><b>−44%</b><p>парниковых газов от производства одежды, если надевать каждую вещь вдвое больше&nbsp;раз.</p><p class="note"><a href="https://www.unccd.int/sites/default/files/library/1356_A-New-Textiles-Economy_Full-Report_Updated_1-12-17.pdf">Фонд Эллен Макартур</a></p></div></div>
  <div class="board pile" aria-hidden="true"></div>
 </section>
 
