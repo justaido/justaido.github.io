@@ -281,6 +281,29 @@ dd > .orig { font-size: var(--t-label); font-weight: 500; }
 .proj-next .small-link { font-size: clamp(24px, 2.8vw, 56px); line-height: 1.15; font-weight: 600; letter-spacing: -.04em; padding: 8px 0; margin: 0; }
 .proj-next .roll:first-child { color: var(--dim); }
 @media (hover: hover) and (pointer: fine) { .proj-next .roll:first-child:hover, .proj-next .roll:hover { color: var(--hot); } }
+/* two frames in a row: the line between them drags, both keep their proportions */
+.split { display: none; }
+@media (min-width: 768px) {
+  .proj-row { --gap-row: 25px; position: relative; gap: var(--gap-row); }
+  .proj-row > .proj-media { transition: flex-grow .5s cubic-bezier(.2, 0, 0, 1); }
+  .proj-row > .proj-media:nth-child(1) { flex-grow: var(--split, .5); }
+  .proj-row > .proj-media:nth-child(2) { flex-grow: calc(1 - var(--split, .5)); }
+  .split {
+    display: block; position: absolute; top: 0; bottom: 0; left: calc((100% - var(--gap-row)) * var(--split, .5)); width: var(--gap-row);
+    cursor: col-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; outline: none;
+    opacity: 0; transition: left .5s cubic-bezier(.2, 0, 0, 1), opacity .6s;
+  }
+  .proj-row:has(> :nth-child(2) .is-loaded) > .split { opacity: 1; }
+  .split::after {
+    content: ""; position: absolute; left: 50%; top: 50%; width: 4px; height: 100%; max-height: 40px; border-radius: 2px;
+    transform: translate(-50%, -50%); background: var(--dim); transition: max-height .5s cubic-bezier(.2, 0, 0, 1), background-color .25s;
+  }
+  .split:focus-visible::after, .is-held > .split::after { max-height: 100%; background: var(--hot); }
+  .proj-row.is-held > * { transition: none; }
+}
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) { .split:hover::after { max-height: 100%; background: var(--hot); } }
+@media (min-width: 768px) and (pointer: coarse) { .split::before { content: ""; position: absolute; inset: 0 -12px; } }
+@media (prefers-reduced-motion: reduce) { .proj-row > .proj-media, .split, .split::after { transition: none; } }
 /* wide screens: the slider indicator has the sizes of the one on seanomen.com */
 @media (min-width: 768px) {
   .slider-dots { bottom: 20px; gap: 0; padding: 0 9px; border-radius: 999px; }
