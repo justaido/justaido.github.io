@@ -7,9 +7,9 @@ const IS_404 = document.body.classList.contains("page-404");
 const LANG = IS_404 ? location.pathname.match(/^\/(kk|en)(\/|$)/)?.[1] ?? "ru" : document.documentElement.lang;
 const BASE = LANG === "ru" ? "/" : `/${LANG}/`;
 const UI = {
-  kk: { label: "KZ", work: "Жұмыстар", about: "Мен туралы", menu: "Мәзір", close: "Мәзірді жабу", dark: "Қараңғы режим", frame: "Кадр", city: "Алматы" },
-  ru: { label: "RU", work: "Работы", about: "Обо мне", menu: "Меню", close: "Закрыть меню", dark: "Тёмная тема", frame: "Кадр", city: "Алматы" },
-  en: { label: "EN", work: "Work", about: "About", menu: "Menu", close: "Close menu", dark: "Dark theme", frame: "Frame", city: "Almaty" },
+  kk: { label: "KZ", work: "Жұмыстар", about: "Мен туралы", menu: "Мәзір", close: "Мәзірді жабу", dark: "Қараңғы режим", frame: "Кадр", split: "Кадрлардың ені", city: "Алматы" },
+  ru: { label: "RU", work: "Работы", about: "Обо мне", menu: "Меню", close: "Закрыть меню", dark: "Тёмная тема", frame: "Кадр", split: "Ширина кадров", city: "Алматы" },
+  en: { label: "EN", work: "Work", about: "About", menu: "Menu", close: "Close menu", dark: "Dark theme", frame: "Frame", split: "Frame width", city: "Almaty" },
 };
 const T = UI[LANG];
 const SITE = {
@@ -532,6 +532,47 @@ function initSliders() {
   });
 }
 
+/* ---------- initSplits: two frames side by side share the row; dragging the line between them makes one larger, the other smaller ---------- */
+function initSplits() {
+  const MIN = 25, MAX = 75;  // the left frame's share of the row, %
+  $$(".proj-row").forEach(row => {
+    if (row.children.length !== 2) return;
+    const bar = document.createElement("div");
+    bar.className = "split";
+    bar.tabIndex = 0;
+    Object.entries({ role: "separator", "aria-orientation": "vertical", "aria-label": T.split, "aria-valuemin": MIN, "aria-valuemax": MAX }).forEach(([k, v]) => bar.setAttribute(k, v));
+    let share = 50, grab = 0;
+    const set = v => {
+      share = clamp(v, MIN, MAX);
+      row.style.setProperty("--split", share / 100);
+      bar.setAttribute("aria-valuenow", Math.round(share));
+    };
+    const middle = () => { const r = bar.getBoundingClientRect(); return r.left + r.width / 2; };
+    bar.addEventListener("pointerdown", e => {
+      if (e.button) return;
+      grab = e.clientX - middle();
+      bar.setPointerCapture(e.pointerId);
+      row.classList.add("is-held");
+    });
+    bar.addEventListener("pointermove", e => {
+      if (!row.classList.contains("is-held")) return;
+      const r = row.getBoundingClientRect(), gap = bar.offsetWidth;
+      set((e.clientX - grab - r.left - gap / 2) / (r.width - gap) * 100);
+    });
+    bar.addEventListener("lostpointercapture", () => row.classList.remove("is-held"));
+    bar.addEventListener("mousedown", e => e.preventDefault());  // or the browser starts dragging the photo itself
+    bar.addEventListener("dblclick", () => set(50));
+    bar.addEventListener("keydown", e => {
+      const to = { ArrowLeft: share - 5, ArrowRight: share + 5, Home: MIN, End: MAX }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      set(to);
+    });
+    set(50);
+    row.append(bar);
+  });
+}
+
 /* ---------- initCredits ---------- */
 function initCredits() {
   const credits = $(".proj-credits"), info = $(".proj-info"), end = $(".proj-end");
@@ -703,5 +744,6 @@ initPill();
 initCredits();
 initProjectLayout();
 initSliders();
+initSplits();
 initSpotlight();
 initInView(reveal());
