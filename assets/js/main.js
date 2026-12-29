@@ -535,13 +535,14 @@ function initSliders() {
 /* ---------- initSplits: two frames side by side share the row; dragging the line between them makes one larger, the other smaller ---------- */
 function initSplits() {
   const MIN = 25, MAX = 75;  // the left frame's share of the row, %
+  const SNAP = 20;  // px around the middle where the line clicks into place
   $$(".proj-row").forEach(row => {
     if (row.children.length !== 2) return;
     const bar = document.createElement("div");
     bar.className = "split";
     bar.tabIndex = 0;
     Object.entries({ role: "separator", "aria-orientation": "vertical", "aria-label": T.split, "aria-valuemin": MIN, "aria-valuemax": MAX }).forEach(([k, v]) => bar.setAttribute(k, v));
-    let share = 50, grab = 0;
+    let share = 50, grab = 0, timer = 0;
     const set = v => {
       share = clamp(v, MIN, MAX);
       row.style.setProperty("--split", share / 100);
@@ -557,7 +558,14 @@ function initSplits() {
     bar.addEventListener("pointermove", e => {
       if (!row.classList.contains("is-held")) return;
       const r = row.getBoundingClientRect(), gap = bar.offsetWidth;
-      set((e.clientX - grab - r.left - gap / 2) / (r.width - gap) * 100);
+      const off = e.clientX - grab - r.left - r.width / 2;  // px from the middle
+      const to = Math.abs(off) < SNAP ? 50 : 50 + off / (r.width - gap) * 100;
+      if ((to === 50) !== (share === 50)) {  // a quick glide into the middle and out of it
+        row.classList.add("is-snap");
+        clearTimeout(timer);
+        timer = setTimeout(() => row.classList.remove("is-snap"), 160);
+      }
+      set(to);
     });
     bar.addEventListener("lostpointercapture", () => row.classList.remove("is-held"));
     bar.addEventListener("mousedown", e => e.preventDefault());  // or the browser starts dragging the photo itself

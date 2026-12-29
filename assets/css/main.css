@@ -300,10 +300,13 @@ dd > .orig { font-size: var(--t-label); font-weight: 500; }
   }
   .split:focus-visible::after, .is-held > .split::after { max-height: 100%; background: var(--hot); }
   .proj-row.is-held > * { transition: none; }
+  .proj-row.is-held.is-snap > * { transition-duration: .14s; transition-timing-function: cubic-bezier(.2, 0, 0, 1); }
+  .proj-row.is-held.is-snap > .proj-media { transition-property: flex-grow; }
+  .proj-row.is-held.is-snap > .split { transition-property: left; }
 }
 @media (min-width: 768px) and (hover: hover) and (pointer: fine) { .split:hover::after { max-height: 100%; background: var(--hot); } }
 @media (min-width: 768px) and (pointer: coarse) { .split::before { content: ""; position: absolute; inset: 0 -12px; } }
-@media (prefers-reduced-motion: reduce) { .proj-row > .proj-media, .split, .split::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .proj-row > .proj-media, .proj-row.is-held.is-snap > *, .split, .split::after { transition: none; } }
 /* wide screens: the slider indicator has the sizes of the one on seanomen.com */
 @media (min-width: 768px) {
   .slider-dots { bottom: 20px; gap: 0; padding: 0 9px; border-radius: 999px; }
